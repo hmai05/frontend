@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { Rating, Radio, RadioGroup, TextField, Checkbox } from "@mui/material";
 import { Question } from "@/types/review_qa";
+import StarIcon from "@mui/icons-material/Star";
 
 import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -26,20 +27,95 @@ interface ReviewQuestionProps {
   value?: string | number | boolean | Date | null | string[];
 }
 
+// Accessibility: shared text styles (black text, rem sizes scale with browser font settings)
+const TEXT_COLOR = "#000";
+const optionLabelSx = {
+  "& .MuiFormControlLabel-label": {
+    color: TEXT_COLOR,
+    fontSize: "1.125rem",
+  },
+};
+const inputTextSx = {
+  "& .MuiInputBase-input": {
+    color: TEXT_COLOR,
+    fontSize: "1.125rem",
+  },
+  "& .MuiInputLabel-root": {
+    fontSize: "1.125rem",
+  },
+};
+
+// Screen reader text for each star, e.g. "1 star, lowest" / "5 stars, highest"
+const getStarLabelText = (starValue: number) => {
+  const base = `${starValue} star${starValue !== 1 ? "s" : ""}`;
+  if (starValue === 1) return `${base}, lowest`;
+  if (starValue === 5) return `${base}, highest`;
+  return base;
+};
+
 function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
   const renderInput = (question: Question) => {
     switch (question.type) {
       case "star-rating":
       case "star-rating-optional":
         return (
-          <Rating
-            name={question.id}
-            id={question.id}
-            aria-labelledby={`${question.id}-label`}
-            aria-required={question.required}
-            value={typeof value === "number" ? value : 0}
-            onChange={(e, newValue) => onChange?.(question.id, newValue)}
-          />
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1.5}
+            sx={{ flexWrap: "wrap" }}
+          >
+            {/* Visual label only; screen readers hear "1 star, lowest" instead */}
+            <Typography
+              aria-hidden="true"
+              sx={{ color: TEXT_COLOR, fontWeight: 400, fontSize: "1.25rem" }}
+            >
+              Low
+            </Typography>
+            <Rating
+              name={question.id}
+              id={question.id}
+              aria-labelledby={`${question.id}-label`}
+              aria-required={question.required}
+              value={typeof value === "number" ? value : 0}
+              onChange={(e, newValue) => onChange?.(question.id, newValue)}
+              getLabelText={getStarLabelText}
+              // Thin black outline for empty stars (MUI's default outline is thick)
+              emptyIcon={
+                <StarIcon
+                  fontSize="inherit"
+                  sx={{
+                    fill: "none",
+                    stroke: TEXT_COLOR,
+                    strokeWidth: 1,
+                    strokeLinejoin: "round",
+                  }}
+                />
+              }
+              sx={{
+                // Bigger stars (~48px)
+                fontSize: "3rem",
+                // MUI's Rating defaults to gold (#faaf00). Its hidden screen-reader
+                // labels ("Empty", "1 star, lowest"...) inherit that color, which is
+                // what the checker flags as low contrast. Make the root black.
+                color: TEXT_COLOR,
+                "& .MuiRating-visuallyHidden": { color: TEXT_COLOR },
+                // Empty star outline: black instead of light grey
+                "& .MuiRating-iconEmpty": { color: TEXT_COLOR },
+                // Filled stars: darker gold (4.2:1 on white) instead of
+                // MUI's default #faaf00 (1.9:1, fails WCAG's 3:1 minimum)
+                "& .MuiRating-iconFilled": { color: "#B26A00" },
+                "& .MuiRating-iconHover": { color: "#B26A00" },
+              }}
+            />
+            {/* Visual label only; screen readers hear "5 stars, highest" instead */}
+            <Typography
+              aria-hidden="true"
+              sx={{ color: TEXT_COLOR, fontWeight: 400, fontSize: "1.25rem" }}
+            >
+              High
+            </Typography>
+          </Stack>
         );
       case "yes-no":
         return (
@@ -56,11 +132,13 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
               value="yes"
               control={<Radio id={`${question.id}-yes`} />}
               label="Yes"
+              sx={optionLabelSx}
             />
             <FormControlLabel
               value="no"
               control={<Radio id={`${question.id}-no`} />}
               label="No"
+              sx={optionLabelSx}
             />
           </RadioGroup>
         );
@@ -76,6 +154,7 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
                 onChange={(newValue) =>
                   onChange?.(`attendance_years_start`, newValue?.year() ?? null)
                 }
+                sx={inputTextSx}
               />
               <DatePicker
                 label="End Year"
@@ -85,6 +164,7 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
                 onChange={(newValue) =>
                   onChange?.(`attendance_years_end`, newValue?.year() ?? null)
                 }
+                sx={inputTextSx}
               />
             </Stack>
           </LocalizationProvider>
@@ -98,11 +178,24 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
             aria-labelledby={`${question.id}-label`}
             required={question.required}
             multiline={question.multiline}
-            maxRows={question.multiline ? 6 : 1}
+            // Bigger text box: starts 6 lines tall, grows up to 15 lines
+            minRows={question.multiline ? 6 : undefined}
+            maxRows={question.multiline ? 15 : undefined}
             fullWidth
             placeholder={question.placeholder}
             value={value || ""}
             onChange={(e) => onChange?.(question.id, e.target.value)}
+            sx={{
+              ...inputTextSx,
+              "& .MuiInputBase-input": {
+                color: TEXT_COLOR,
+                fontSize: "1.125rem",
+                lineHeight: 1.6,
+              },
+              "& .MuiOutlinedInput-input:not(textarea)": {
+                py: 2,
+              },
+            }}
           />
         );
       case "select":
@@ -114,12 +207,17 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
             value={value || ""}
             onChange={(e) => onChange?.(question.id, e.target.value)}
             fullWidth
+            sx={{
+              color: TEXT_COLOR,
+              fontSize: "1.125rem",
+              "& .MuiSelect-select": { py: 2 },
+            }}
           >
-            <MenuItem value="">
+            <MenuItem value="" sx={{ fontSize: "1.125rem" }}>
               <em>-- Select an option --</em>
             </MenuItem>
             {question.options.map((option, index) => (
-              <MenuItem key={index} value={option}>
+              <MenuItem key={index} value={option} sx={{ fontSize: "1.125rem" }}>
                 {option}
               </MenuItem>
             ))}
@@ -132,6 +230,7 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
             {question.options.map((option, index) => (
               <FormControlLabel
                 key={index}
+                sx={optionLabelSx}
                 control={
                   <Checkbox
                     name={`${question.id}-option-${index}`}
@@ -156,6 +255,7 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
             {question.options.map((option, index) => (
               <FormControlLabel
                 key={index}
+                sx={optionLabelSx}
                 control={
                   <Checkbox
                     name={`${question.id}-option-${index}`}
@@ -195,21 +295,43 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
       required={question.required}
       sx={{ py: 4 }}
       fullWidth
+      // Screen readers read the subtext as the description of this question
+      aria-describedby={
+        question.subtext ? `${question.id}-subtext` : undefined
+      }
     >
       <FormLabel
         component="legend"
         id={`${question.id}-label`}
-        sx={{ whiteSpace: "pre-line", mb: 1 }}
+        sx={{
+          whiteSpace: "pre-line",
+          // Title sits close to its subtext; if there's no subtext, leave room above the input
+          mb: question.subtext ? 0 : 2.5,
+          color: TEXT_COLOR,
+          fontSize: "1.25rem",
+          fontWeight: 600,
+          lineHeight: 1.2,
+          p: 0,
+          // Keep the question black when focused (MUI turns it blue by default)
+          "&.Mui-focused": { color: TEXT_COLOR },
+        }}
       >
         {question.question}
       </FormLabel>
       {question.subtext && (
-        <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
+        <Typography
+          variant="body2"
+          id={`${question.id}-subtext`}
+          // More space below the subtext separates the question from the answer
+          sx={{ color: TEXT_COLOR, fontSize: "1.25rem", lineHeight: 1.3, mt: 0, mb: 3 }}
+        >
           {question.subtext}
         </Typography>
       )}
       {question.helpText && (
-        <FormHelperText>{question.helpText}</FormHelperText>
+        <FormHelperText sx={{ color: TEXT_COLOR, fontSize: "1rem", mx: 0 }}>
+          {question.helpText}
+        </FormHelperText>
       )}
       {renderInput(question)}
     </FormControl>

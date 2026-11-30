@@ -270,6 +270,7 @@ function ReviewPage({ params }: ReviewPageProps) {
             borderRadius: 4,
             pt: 3,
             px: { xs: 1.5, sm: 3 },
+            // Text colors, sizes and star labels are styled in Question.tsx
           }}
         >
           <ReviewQuestion
