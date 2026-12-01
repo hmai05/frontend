@@ -20,6 +20,7 @@ import { CityOverview } from "@/types/college";
 import { useState } from "react";
 import DirectionsTransitIcon from "@mui/icons-material/DirectionsTransit";
 import PeopleIcon from "@mui/icons-material/People";
+import AccessibleProgressBar from "@/components/common/AccessibleProgressBar";
 
 interface CityOverviewSectionProps {
   data?: CityOverview;
@@ -41,17 +42,10 @@ export default function CityOverviewSection({
     return null;
   }
 
-  const getScoreColor = (score: number) => {
-    if (score >= 75) return "#2E7D32";
-    if (score >= 60) return "#B45309";
-    if (score >= 45) return "#D32F2F";
-    return "#C62828";
-  };
-
   const getScoreLabel = (score: number) => {
     if (score >= 75) return "Excellent";
-    if (score >= 60) return "Good";
-    if (score >= 45) return "Fair";
+    if (score >= 50) return "Good";
+    if (score >= 25) return "Fair";
     return "Needs Improvement";
   };
 
@@ -107,6 +101,85 @@ export default function CityOverviewSection({
       {/* TRANSIT TAB */}
       {activeTab === 0 && data.transit_accessibility && (
         <Box>
+          {/* Scoring Scale Reference - shown once at top */}
+          <Box
+            sx={{
+              p: 2,
+              mb: 3,
+              backgroundColor: '#F5F5F5',
+              borderRadius: 1,
+              borderLeft: `4px solid ${accentColor}`,
+            }}
+            role="complementary"
+            aria-label="Scoring scale reference for transit metrics"
+          >
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 600,
+                color: 'text.secondary',
+                display: 'block',
+                mb: 1.5,
+                fontSize: '0.75rem',
+                textTransform: 'uppercase',
+                letterSpacing: 0.5,
+              }}
+            >
+              Scoring Scale (0-100)
+            </Typography>
+
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              {[
+                {
+                  range: '75-100',
+                  label: 'Excellent',
+                  color: '#1DB679',
+                  desc: 'Exceeds expectations',
+                },
+                {
+                  range: '50-74',
+                  label: 'Good',
+                  color: '#457B9D',
+                  desc: 'Meets most expectations',
+                },
+                {
+                  range: '25-49',
+                  label: 'Fair',
+                  color: '#F4A261',
+                  desc: 'Below expectations',
+                },
+                {
+                  range: '0-24',
+                  label: 'Needs Improvement',
+                  color: '#E63946',
+                  desc: 'Significant issues',
+                },
+              ].map((item) => (
+                <Box key={item.range} sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+                  <Box
+                    sx={{
+                      width: '12px',
+                      height: '12px',
+                      borderRadius: '2px',
+                      backgroundColor: item.color,
+                      flexShrink: 0,
+                    }}
+                    aria-hidden="true"
+                  />
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'text.primary',
+                      fontSize: '0.8125rem',
+                    }}
+                  >
+                    <strong>{item.range}:</strong> {item.label} — {item.desc}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+
           {data.transit_accessibility.overall_score !== undefined && (
             <>
               <Paper
@@ -132,21 +205,29 @@ export default function CityOverviewSection({
                     component="p"
                     sx={{
                       fontWeight: 700,
-                      color: getScoreColor(
-                        data.transit_accessibility.overall_score,
-                      ),
+                      color: (theme) => {
+                        const score = data.transit_accessibility?.overall_score || 0;
+                        if (score >= 75) return theme.palette.success.light;
+                        if (score >= 50) return theme.palette.info.light;
+                        if (score >= 25) return theme.palette.warning.light;
+                        return theme.palette.error.light;
+                      },
                       fontSize: "2.5rem",
                     }}
                   >
-                    {data.transit_accessibility.overall_score.toFixed(1)}
+                    {data.transit_accessibility?.overall_score.toFixed(1)}
                   </Typography>
                   <Typography
                     variant="body1"
                     sx={{
                       fontWeight: 600,
-                      color: getScoreColor(
-                        data.transit_accessibility.overall_score,
-                      ),
+                      color: (theme) => {
+                        const score = data.transit_accessibility?.overall_score || 0;
+                        if (score >= 75) return theme.palette.success.light;
+                        if (score >= 50) return theme.palette.info.light;
+                        if (score >= 25) return theme.palette.warning.light;
+                        return theme.palette.error.light;
+                      },
                       mb: 0.5,
                     }}
                   >
@@ -161,10 +242,10 @@ export default function CityOverviewSection({
                     mb: 2,
                   }}
                 >
-                  {getScoreLabel(data.transit_accessibility.overall_score)}{" "}
+                  {getScoreLabel(data.transit_accessibility?.overall_score || 0)}{" "}
                   public transit accessibility
                 </Typography>
-                {data.transit_accessibility.source && (
+                {data.transit_accessibility?.source && (
                   <Link
                     href="https://transitaccessibility.kines.umich.edu/"
                     target="_blank"
@@ -182,75 +263,41 @@ export default function CityOverviewSection({
                   {
                     label: "Accommodation",
                     value: data.transit_accessibility.accommodation,
-                    desc: "Wheelchair accessibility",
+                    fullDescription: "Physical accessibility of vehicles and stations (wheelchair ramps, elevators, accessible seating, ADA compliance). Higher scores indicate better wheelchair access.",
                   },
                   {
                     label: "Adjacency",
                     value: data.transit_accessibility.adjacency,
-                    desc: "Distance to stops",
+                    fullDescription: "Distance to transit stops from residences and employment centers. Higher scores indicate stops are closer and more convenient.",
                   },
                   {
                     label: "Availability",
                     value: data.transit_accessibility.availability,
-                    desc: "Service frequency",
+                    fullDescription: "Service frequency and coverage areas. Higher scores indicate more frequent service and broader route coverage.",
                   },
                   {
                     label: "Affordability",
                     value: data.transit_accessibility.affordability,
-                    desc: "Cost of transit",
+                    fullDescription: "Cost of transit passes relative to median income. Higher scores indicate more affordable transit options.",
                   },
                   {
                     label: "Acceptability",
                     value: data.transit_accessibility.acceptability,
-                    desc: "Safety & amenities",
+                    fullDescription: "Safety, cleanliness, real-time information, and system navigation ease. Higher scores indicate a more pleasant experience.",
                   },
                 ].map(
                   (metric) =>
                     metric.value !== undefined && (
                       <Grid size={{ xs: 12, sm: 6, md: 4 }} key={metric.label}>
-                        <Card variant="outlined">
-                          <CardContent>
-                            <Typography
-                              variant="subtitle2"
-                              sx={{ fontWeight: 600, mb: 0.5 }}
-                            >
-                              {metric.label}
-                            </Typography>
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                color: "text.secondary",
-                                display: "block",
-                                mb: 1.5,
-                              }}
-                            >
-                              {metric.desc}
-                            </Typography>
-                            <Typography
-                              sx={{
-                                fontWeight: 700,
-                                color: getScoreColor(metric.value),
-                                fontSize: "1.25rem",
-                                mb: 1,
-                              }}
-                            >
-                              {metric.value.toFixed(0)}
-                            </Typography>
-                            <LinearProgress
-                              variant="determinate"
-                              value={metric.value}
-                              aria-label={metric.label}
-                              sx={{
-                                height: 6,
-                                borderRadius: 1,
-                                backgroundColor: "#E0E0E0",
-                                "& .MuiLinearProgress-bar": {
-                                  backgroundColor: getScoreColor(metric.value),
-                                },
-                              }}
-                            />
-                          </CardContent>
-                        </Card>
+                        <Box sx={{ p: 2, border: "1px solid #E0E0E0", borderRadius: 1 }}>
+                          <AccessibleProgressBar
+                            value={metric.value}
+                            label={metric.label}
+                            fullDescription={metric.fullDescription}
+                            maxValue={100}
+                            ariaLabel={`${metric.label}: ${metric.value} out of 100`}
+                          />
+                        </Box>
                       </Grid>
                     ),
                 )}
@@ -263,73 +310,113 @@ export default function CityOverviewSection({
       {/* DIVERSITY TAB */}
       {activeTab === 1 && data.diversity && (
         <Box>
-          <Grid container spacing={2}>
-            {[
-              {
-                label: "White",
-                value: data.diversity.white_percentage,
-                color: "#5E35B1",
-              },
-              {
-                label: "Black/African American",
-                value: data.diversity.black_percentage,
-                color: "#1976D2",
-              },
-              {
-                label: "Hispanic/Latino",
-                value: data.diversity.hispanic_percentage,
-                color: "#B45309",
-              },
-              {
-                label: "Asian",
-                value: data.diversity.asian_percentage,
-                color: "#2E7D32",
-              },
-              {
-                label: "Other/Mixed",
-                value: data.diversity.other_percentage,
-                color: "#C62828",
-              },
-            ].map(
-              (race) =>
-                race.value !== undefined && (
-                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={race.label}>
-                    <Box>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          mb: 1,
-                        }}
-                      >
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          {race.label}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          sx={{ fontWeight: 700, color: race.color }}
-                        >
-                          {race.value.toFixed(1)}%
-                        </Typography>
-                      </Box>
-                      <LinearProgress
-                        variant="determinate"
-                        value={race.value}
-                        aria-label={race.label}
-                        sx={{
-                          height: 8,
-                          borderRadius: 1,
-                          backgroundColor: "#E0E0E0",
-                          "& .MuiLinearProgress-bar": {
-                            backgroundColor: race.color,
-                          },
-                        }}
-                      />
-                    </Box>
-                  </Grid>
-                ),
-            )}
-          </Grid>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "text.secondary",
+              mb: 2,
+              fontSize: "0.9375rem",
+            }}
+          >
+            Community demographics based on Census data for {city}, {state}.
+          </Typography>
+
+          {/* Diversity Data - Simple List Format for Accessibility */}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 0,
+            }}
+          >
+            {(() => {
+              // Sort demographics by percentage, highest to lowest
+              const demographics = [
+                { label: "White", value: data.diversity.white_percentage },
+                { label: "Black/African American", value: data.diversity.black_percentage },
+                { label: "Hispanic/Latino", value: data.diversity.hispanic_percentage },
+                { label: "Asian", value: data.diversity.asian_percentage },
+                { label: "Other/Multiracial", value: data.diversity.other_percentage },
+              ]
+                .filter((item) => item.value !== undefined)
+                .sort((a, b) => (b.value || 0) - (a.value || 0));
+
+              return demographics.map((item, index) => (
+                <Box
+                  key={item.label}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    py: 1.5,
+                    px: 2,
+                    borderBottom: index < demographics.length - 1 ? "1px solid #E0E0E0" : "none",
+                    backgroundColor: index % 2 === 0 ? "#FAFAFA" : "transparent",
+                  }}
+                >
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "text.primary",
+                      fontWeight: 500,
+                      fontSize: "0.9375rem",
+                    }}
+                  >
+                    {item.label}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontWeight: 700,
+                      color: "text.primary",
+                      fontSize: "0.9375rem",
+                      minWidth: "50px",
+                      textAlign: "right",
+                    }}
+                  >
+                    {item.value?.toFixed(1)}%
+                  </Typography>
+                </Box>
+              ));
+            })()}
+          </Box>
+
+          {/* Summary insight */}
+          <Box
+            sx={{
+              mt: 2.5,
+              p: 2,
+              backgroundColor: "#F5F5F5",
+              borderRadius: 1,
+              borderLeft: `4px solid ${accentColor}`,
+            }}
+          >
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.primary",
+                fontSize: "0.9375rem",
+                lineHeight: 1.6,
+              }}
+            >
+              {(() => {
+                const sorted = [
+                  { label: "White", value: data.diversity.white_percentage },
+                  { label: "Black/African American", value: data.diversity.black_percentage },
+                  { label: "Hispanic/Latino", value: data.diversity.hispanic_percentage },
+                  { label: "Asian", value: data.diversity.asian_percentage },
+                  { label: "Other/Multiracial", value: data.diversity.other_percentage },
+                ]
+                  .filter((item) => item.value !== undefined)
+                  .sort((a, b) => (b.value || 0) - (a.value || 0));
+
+                if (sorted.length >= 2) {
+                  return `The ${city} area is predominantly ${sorted[0].label?.toLowerCase()} (${sorted[0].value?.toFixed(1)}%) and ${sorted[1].label?.toLowerCase()} (${sorted[1].value?.toFixed(1)}%).`;
+                }
+                return "See above for demographic breakdown.";
+              })()}
+            </Typography>
+          </Box>
         </Box>
       )}
     </Box>

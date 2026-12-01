@@ -70,6 +70,26 @@ theme = createTheme(theme, {
       primary: "#1a1a1a",
       secondary: "#555555", // Darker gray for better contrast (4.5:1 ratio on white)
     },
+    success: {
+      light: "#1DB679",    // Teal (visible to all colorblind types)
+      main: "#0D7377",     // Dark teal
+      dark: "#014F4A",     // Very dark teal
+    },
+    info: {
+      light: "#457B9D",    // Steel blue
+      main: "#1D3557",     // Dark steel blue
+      dark: "#14213D",     // Navy
+    },
+    warning: {
+      light: "#F4A261",    // Warm orange
+      main: "#E76F51",     // Darker orange
+      dark: "#D62828",     // Deep red-orange
+    },
+    error: {
+      light: "#E63946",    // Bright red
+      main: "#A4161A",     // Deep red
+      dark: "#6A040F",     // Very dark red
+    },
   },
 });
 
