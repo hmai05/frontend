@@ -188,7 +188,7 @@ export default function TransitAccessibilitySection({
                       variant="caption"
                       sx={{
                         color: "text.secondary",
-                        fontSize: "0.8125rem",
+                        fontSize: "0.875rem",
                       }}
                     >
                       {metric.description}
@@ -239,7 +239,7 @@ export default function TransitAccessibilitySection({
           variant="caption"
           sx={{
             color: "text.secondary",
-            fontSize: "0.8125rem",
+            fontSize: "0.875rem",
             lineHeight: 1.6,
             display: "block",
           }}

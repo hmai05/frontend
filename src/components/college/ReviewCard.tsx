@@ -190,7 +190,7 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                     letterSpacing: "0.5px",
                     display: "block",
                     mb: 0.25,
-                    fontSize: "0.75rem",
+                    fontSize: "0.875rem",
                   }}
                 >
                   Years Attended
@@ -266,7 +266,7 @@ const ReviewCard = ({ review }: ReviewCardProps) => {
                       sx={{
                         color: "text.secondary",
                         fontWeight: 500,
-                        fontSize: "0.75rem",
+                        fontSize: "0.875rem",
                       }}
                     >
                       {displayLabel}

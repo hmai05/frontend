@@ -98,7 +98,7 @@ const CollegeCard = (props: CollegeCardProps) => {
               color="text.secondary"
               sx={{
                 fontStyle: "italic",
-                fontSize: variant === "card" ? "0.75rem" : "0.75rem",
+                fontSize: variant === "card" ? "0.875rem" : "0.875rem",
               }}
             >
               {college.university_type}
@@ -131,7 +131,7 @@ const CollegeCard = (props: CollegeCardProps) => {
           {variant === "card" && (
             <Typography
               variant="caption"
-              sx={{ color: "text.secondary", fontSize: "0.75rem" }}
+              sx={{ color: "text.secondary", fontSize: "0.875rem" }}
             >
               {college.num_reviews} reviews
             </Typography>
@@ -159,7 +159,7 @@ const CollegeCard = (props: CollegeCardProps) => {
                 text="See More"
                 href={`/colleges/${college.slug}`}
                 ariaLabel={`See more about ${college.name}`}
-                sx={{ fontSize: "0.75rem", px: 1.5, py: 0.4 }}
+                sx={{ fontSize: "0.875rem", px: 1.5, py: 0.4 }}
               />
             </Box>
           ) : (

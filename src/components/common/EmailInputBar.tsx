@@ -102,7 +102,7 @@ export default function EmailInputBar({
             color: "grayscale.main",
             display: "block",
             textAlign: "left",
-            fontSize: "0.75rem",
+            fontSize: "0.875rem",
             mt: 1,
             px: 1,
           }}

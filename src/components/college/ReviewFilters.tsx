@@ -255,7 +255,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                   onClick={handleClearTopicFilters}
                   sx={{
                     textTransform: "none",
-                    fontSize: "0.8rem",
+                    fontSize: "0.875rem",
                     color: "error.main",
                     "&:hover": {
                       bgcolor: "rgba(244, 67, 54, 0.05)",
@@ -330,7 +330,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
               onClick={handleClearAllFilters}
               sx={{
                 textTransform: "none",
-                fontSize: "0.8rem",
+                fontSize: "0.875rem",
                 color: "text.secondary",
                 "&:hover": {
                   bgcolor: "rgba(0, 0, 0, 0.05)",

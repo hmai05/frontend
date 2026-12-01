@@ -66,6 +66,10 @@ theme = createTheme(theme, {
       },
       name: "grayscale",
     }),
+    text: {
+      primary: "#1a1a1a",
+      secondary: "#555555", // Darker gray for better contrast (4.5:1 ratio on white)
+    },
   },
 });
 
@@ -76,6 +80,16 @@ theme = createTheme(theme, {
     h2: headingStyles,
     h3: headingStyles,
     h4: headingStyles,
+    body1: {
+      fontSize: "1rem", // 16px - standard body text
+    },
+    body2: {
+      fontSize: "0.9375rem", // 15px - secondary body text
+    },
+    caption: {
+      fontSize: "0.875rem", // 14px - minimum readable size (was 13px)
+      fontWeight: 500,
+    },
     button: {
       textTransform: "none",
       fontSize: "1rem",

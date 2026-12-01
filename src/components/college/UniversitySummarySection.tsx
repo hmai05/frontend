@@ -56,7 +56,7 @@ export default function UniversitySummarySection({
                   sx={{
                     fontWeight: 600,
                     color: "text.secondary",
-                    fontSize: "0.8125rem",
+                    fontSize: "0.875rem",
                     textTransform: "uppercase",
                     letterSpacing: 0.3,
                   }}
@@ -90,7 +90,7 @@ export default function UniversitySummarySection({
                   sx={{
                     fontWeight: 600,
                     color: "text.secondary",
-                    fontSize: "0.8125rem",
+                    fontSize: "0.875rem",
                     textTransform: "uppercase",
                     letterSpacing: 0.3,
                   }}
@@ -124,7 +124,7 @@ export default function UniversitySummarySection({
                   sx={{
                     fontWeight: 600,
                     color: "text.secondary",
-                    fontSize: "0.8125rem",
+                    fontSize: "0.875rem",
                     textTransform: "uppercase",
                     letterSpacing: 0.3,
                   }}
@@ -158,7 +158,7 @@ export default function UniversitySummarySection({
                   sx={{
                     fontWeight: 600,
                     color: "text.secondary",
-                    fontSize: "0.8125rem",
+                    fontSize: "0.875rem",
                     textTransform: "uppercase",
                     letterSpacing: 0.3,
                   }}
@@ -205,7 +205,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -234,7 +234,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -263,7 +263,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -295,7 +295,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -325,7 +325,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -358,7 +358,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -390,7 +390,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -420,7 +420,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -453,7 +453,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}
@@ -485,7 +485,7 @@ export default function UniversitySummarySection({
                     sx={{
                       fontWeight: 600,
                       color: "text.secondary",
-                      fontSize: "0.8125rem",
+                      fontSize: "0.875rem",
                       textTransform: "uppercase",
                       letterSpacing: 0.3,
                     }}

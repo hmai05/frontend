@@ -121,7 +121,7 @@ const CategoryRatingsOverview = ({
                     variant="caption"
                     sx={{
                       color: "text.secondary",
-                      fontSize: "0.8rem",
+                      fontSize: "0.875rem",
                     }}
                   >
                     {data.count} contributor{data.count > 1 ? "s" : ""}
@@ -184,7 +184,7 @@ const CategoryRatingsOverview = ({
                     variant="caption"
                     sx={{
                       color: "text.secondary",
-                      fontSize: "0.8rem",
+                      fontSize: "0.875rem",
                     }}
                   >
                     {data.count} contributor{data.count > 1 ? "s" : ""}
