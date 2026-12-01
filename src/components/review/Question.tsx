@@ -177,10 +177,25 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
             label="Type your answer here..."
             aria-labelledby={`${question.id}-label`}
             required={question.required}
-            multiline={question.multiline}
-            // Bigger text box: starts 6 lines tall, grows up to 15 lines
-            minRows={question.multiline ? 6 : undefined}
-            maxRows={question.multiline ? 15 : undefined}
+            // Big text box: plain <textarea>, starts 12 lines tall and grows as
+            // people type, so they never have to scroll inside it.
+            // We don't use MUI's `multiline` because its auto-resize version adds
+            // a hidden, unlabeled <textarea> that checkers flag as "Missing form label".
+            InputProps={
+              question.multiline ? { inputComponent: "textarea" } : undefined
+            }
+            inputProps={
+              question.multiline
+                ? {
+                    rows: 12,
+                    onInput: (e: { currentTarget: HTMLTextAreaElement }) => {
+                      const el = e.currentTarget;
+                      el.style.height = "auto";
+                      el.style.height = `${el.scrollHeight}px`;
+                    },
+                  }
+                : undefined
+            }
             fullWidth
             placeholder={question.placeholder}
             value={value || ""}
@@ -195,6 +210,11 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
               "& .MuiOutlinedInput-input:not(textarea)": {
                 py: 2,
               },
+              // Let users drag the corner to make the text box taller
+              "& textarea": {
+                resize: "vertical",
+                minHeight: "300px",
+              },
             }}
           />
         );
@@ -206,6 +226,10 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
             labelId={`${question.id}-label`}
             value={value || ""}
             onChange={(e) => onChange?.(question.id, e.target.value)}
+            // Accessibility: label MUI's hidden native <input> so checkers
+            // don't flag it as "Missing form label". (MUI moves an aria-label
+            // onto the visible dropdown, so point to the question text instead.)
+            inputProps={{ "aria-labelledby": `${question.id}-label` }}
             fullWidth
             sx={{
               color: TEXT_COLOR,
