@@ -148,6 +148,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                 fontWeight: 600,
                 fontSize: "0.875rem",
                 color: "text.primary",
+                "&.Mui-focused": { color: "text.primary" },
                 mb: 1,
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",
@@ -161,6 +162,24 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
               onChange={(e) => setSortBy(e.target.value as "recent" | "oldest")}
               sx={{
                 backgroundColor: "white",
+                color: "#212121",
+                "& .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#757575",
+                },
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#424242",
+                },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#0D47A1",
+                },
+                "& .MuiSvgIcon-root": {
+                  color: "#424242",
+                },
+                // MUI's hidden native input (opacity: 0) is reported by WAVE as 1:1 contrast.
+                // It's only used for native form submission, which this filter doesn't need.
+                "& .MuiSelect-nativeInput": {
+                  display: "none",
+                },
               }}
             >
               <MenuItem value="recent">Most Recent</MenuItem>
