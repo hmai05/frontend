@@ -35,7 +35,7 @@ export const reviewQuestions: Question[] = [
     category: "Step 1",
     type: "date-range",
     question: "What years did you attend or work at this university?",
-    required: true,
+    required: false,
   },
 
   // ====== STEP 2: Overall Rating, Experience, Topics (Consolidated) ======
@@ -45,21 +45,21 @@ export const reviewQuestions: Question[] = [
     type: "star-rating",
     question:
       "How would you rate the overall accessibility of this university?",
-    required: true,
+    required: false,
   },
   {
     id: "safety_rating",
     category: "Step 2",
     type: "star-rating",
     question: "How safe do you feel on this campus?",
-    required: true,
+    required: false,
   },
   {
     id: "inclusivity_rating",
     category: "Step 2",
     type: "star-rating",
     question: "How inclusive do you feel this university is?",
-    required: true,
+    required: false,
   },
 
   {
@@ -72,7 +72,7 @@ export const reviewQuestions: Question[] = [
       "Consider mentioning what worked well, what barriers you encountered, and what you wish had been different.",
     multiline: true,
     placeholder: "Share your experience here...",
-    required: true,
+    required: false,
   },
 
   {
@@ -91,7 +91,7 @@ export const reviewQuestions: Question[] = [
       "Academic accommodations",
       "Campus culture",
     ],
-    required: true,
+    required: false,
   },
 
   // ====== STEP 3: Category Ratings ======

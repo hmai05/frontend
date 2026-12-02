@@ -8,6 +8,7 @@ import {
   Stack,
   Select,
   MenuItem,
+  Box,
 } from "@mui/material";
 import { Rating, Radio, RadioGroup, TextField, Checkbox } from "@mui/material";
 import { Question } from "@/types/review_qa";
@@ -25,6 +26,8 @@ interface ReviewQuestionProps {
     value: string | number | boolean | Date | null | string[],
   ) => void;
   value?: string | number | boolean | Date | null | string[];
+  error?: boolean;
+  errorMessage?: string;
 }
 
 // Accessibility: shared text styles (black text, rem sizes scale with browser font settings)
@@ -53,7 +56,7 @@ const getStarLabelText = (starValue: number) => {
   return base;
 };
 
-function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
+function ReviewQuestion({ question, onChange, value, error, errorMessage }: ReviewQuestionProps) {
   const renderInput = (question: Question) => {
     switch (question.type) {
       case "star-rating":
@@ -151,6 +154,7 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
                 name={`${question.id}_start`}
                 views={["year"]}
                 format="YYYY"
+                aria-describedby={`${question.id}-date-format-hint`}
                 onChange={(newValue) =>
                   onChange?.(`attendance_years_start`, newValue?.year() ?? null)
                 }
@@ -161,12 +165,19 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
                 name={`${question.id}_end`}
                 views={["year"]}
                 format="YYYY"
+                aria-describedby={`${question.id}-date-format-hint`}
                 onChange={(newValue) =>
                   onChange?.(`attendance_years_end`, newValue?.year() ?? null)
                 }
                 sx={inputTextSx}
               />
             </Stack>
+            <FormHelperText
+              id={`${question.id}-date-format-hint`}
+              sx={{ color: TEXT_COLOR, fontSize: "0.9rem", mt: 1 }}
+            >
+              Enter years in YYYY format (e.g., 2020)
+            </FormHelperText>
           </LocalizationProvider>
         );
       case "text":
@@ -188,8 +199,8 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
               question.multiline
                 ? {
                     rows: 12,
-                    onInput: (e: { currentTarget: HTMLTextAreaElement }) => {
-                      const el = e.currentTarget;
+                    onInput: (e: React.FormEvent<HTMLTextAreaElement>) => {
+                      const el = e.currentTarget as HTMLTextAreaElement;
                       el.style.height = "auto";
                       el.style.height = `${el.scrollHeight}px`;
                     },
@@ -275,27 +286,39 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
       case "multi-select":
         const selectedTopics = Array.isArray(value) ? value : [];
         return (
-          <FormGroup>
-            {question.options.map((option, index) => (
-              <FormControlLabel
-                key={index}
-                sx={optionLabelSx}
-                control={
-                  <Checkbox
-                    name={`${question.id}-option-${index}`}
-                    checked={selectedTopics.includes(option)}
-                    onChange={(e) => {
-                      const nextSelections = e.target.checked
-                        ? [...selectedTopics, option]
-                        : selectedTopics.filter((item) => item !== option);
-                      onChange?.(question.id, nextSelections);
-                    }}
-                  />
-                }
-                label={option}
-              />
-            ))}
-          </FormGroup>
+          <Box
+            aria-describedby={`${question.id}-hint`}
+          >
+            <FormGroup>
+              {question.options.map((option, index) => (
+                <FormControlLabel
+                  key={index}
+                  sx={optionLabelSx}
+                  control={
+                    <Checkbox
+                      name={`${question.id}-option-${index}`}
+                      checked={selectedTopics.includes(option)}
+                      onChange={(e) => {
+                        const nextSelections = e.target.checked
+                          ? [...selectedTopics, option]
+                          : selectedTopics.filter((item) => item !== option);
+                        onChange?.(question.id, nextSelections);
+                      }}
+                    />
+                  }
+                  label={option}
+                />
+              ))}
+            </FormGroup>
+            {question.subtext && (
+              <FormHelperText
+                id={`${question.id}-hint`}
+                sx={{ color: TEXT_COLOR, fontSize: "0.9rem", mt: 1 }}
+              >
+                {question.subtext}
+              </FormHelperText>
+            )}
+          </Box>
         );
       case "school-select":
         const selectedCollege =
@@ -358,6 +381,14 @@ function ReviewQuestion({ question, onChange, value }: ReviewQuestionProps) {
         </FormHelperText>
       )}
       {renderInput(question)}
+      {error && errorMessage && (
+        <FormHelperText
+          error
+          sx={{ fontSize: "0.9rem", mt: 1, color: "#d32f2f" }}
+        >
+          {errorMessage}
+        </FormHelperText>
+      )}
     </FormControl>
   );
 }

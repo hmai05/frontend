@@ -53,6 +53,9 @@ function ReviewPage({ params }: ReviewPageProps) {
   // Step management
   const [currentStep, setCurrentStep] = useState(0);
   const STEPS = ["Step 1", "Step 2", "Step 3", "Step 4"];
+  const [validationErrors, setValidationErrors] = useState<
+    Record<string, string>
+  >({});
 
   // When the step changes, move keyboard focus to the "Step X of 4" heading
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -122,22 +125,80 @@ function ReviewPage({ params }: ReviewPageProps) {
     });
   };
 
+  // Validate required fields for current step
+  const validateCurrentStep = () => {
+    const errors: Record<string, string> = {};
+    const stepQuestions = visibleQuestions.filter(
+      (q) => q.category === STEPS[currentStep]
+    );
+
+    stepQuestions.forEach((question) => {
+      if (question.required) {
+        const answer = answers[question.id];
+        // Check if answer is empty
+        if (
+          answer === undefined ||
+          answer === null ||
+          answer === "" ||
+          (Array.isArray(answer) && answer.length === 0)
+        ) {
+          errors[question.id] = "This field is required";
+        }
+      }
+    });
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   // Navigation handlers
   const handleNext = () => {
-    if (currentStep < STEPS.length - 1) {
-      setCurrentStep((prev) => prev + 1);
-      scrollToTop();
+    if (validateCurrentStep()) {
+      if (currentStep < STEPS.length - 1) {
+        setCurrentStep((prev) => prev + 1);
+        setValidationErrors({});
+        scrollToTop();
+      }
+    } else {
+      setAnnouncement(
+        "Please fill in all required fields before proceeding."
+      );
     }
   };
   const handlePrevious = () => {
     if (currentStep > 0) {
       setCurrentStep((prev) => prev - 1);
+      setValidationErrors({});
       scrollToTop();
     }
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    // Validate all required fields
+    const allErrors: Record<string, string> = {};
+    reviewQuestions.forEach((question) => {
+      if (question.required && question.category === STEPS[currentStep]) {
+        const answer = answers[question.id];
+        if (
+          answer === undefined ||
+          answer === null ||
+          answer === "" ||
+          (Array.isArray(answer) && answer.length === 0)
+        ) {
+          allErrors[question.id] = "This field is required";
+        }
+      }
+    });
+
+    if (Object.keys(allErrors).length > 0) {
+      setValidationErrors(allErrors);
+      setAnnouncement(
+        "Please fill in all required fields before submitting."
+      );
+      return;
+    }
 
     // Guard against rapid double-clicks / repeated Enter presses
     if (submitLockRef.current) {
@@ -244,17 +305,37 @@ function ReviewPage({ params }: ReviewPageProps) {
               width: "100%",
             }}
           >
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
               Before you begin
             </Typography>
-            <Typography variant="body2" sx={{ mb: 1.5 }}>
+            <Typography sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6 }}>
               Thank you for sharing your experience! Honest reviews help future
               students make informed decisions.
             </Typography>
-            <Typography variant="body2">
+            <Typography sx={{ mb: 2.5, fontSize: "1.0625rem", lineHeight: 1.6 }}>
               Please use respectful and appropriate language. We welcome open,
               candid feedback, but do not allow harassment, hate speech, or
               personal attacks.
+            </Typography>
+            <Typography sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6, fontWeight: 600 }}>
+              What information is required?
+            </Typography>
+            <Typography sx={{ mb: 2.5, fontSize: "1.0625rem", lineHeight: 1.6 }}>
+              Only two pieces of information are required: which university you
+              are reviewing and your relationship to that university. All other
+              questions—including rating questions, your written experience, and
+              demographic information—are completely optional.
+            </Typography>
+            <Typography sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6, fontWeight: 600 }}>
+              How is your information used?
+            </Typography>
+            <Typography sx={{ fontSize: "1.0625rem", lineHeight: 1.6 }}>
+              Your review content (ratings and written feedback) will appear on
+              the college profile pages to help other students. If you choose to
+              share demographic information (age, race/ethnicity, disability
+              identity, etc.), that information will also appear publicly with
+              your review if you submit it. You can skip any demographic
+              questions you prefer not to answer.
             </Typography>
           </Alert>
         </Container>
@@ -277,6 +358,8 @@ function ReviewPage({ params }: ReviewPageProps) {
             question={question}
             onChange={handleAnswerChange}
             value={answers[question.id]} //Empty or previous answer
+            error={!!validationErrors[question.id]}
+            errorMessage={validationErrors[question.id]}
           />
         </Container>
       ))}

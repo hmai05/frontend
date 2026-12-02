@@ -126,9 +126,10 @@ export const UniversitySearch = ({
           <TextField
             {...params}
             placeholder="Search by school name or location"
+            aria-label="Search for a college by name or location"
             inputProps={{
               ...params.inputProps,
-              "aria-label": "Search colleges",
+              "aria-label": "Search for a college by name or location",
             }}
             InputProps={{
               ...params.InputProps,
