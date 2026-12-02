@@ -340,18 +340,18 @@ const SECTIONS: SectionDef[] = [
       { key: "undergraduate", label: "Undergraduate", render: (c) => <CountValue value={c.undergraduate_enrollment} /> },
       { key: "ownership", label: "Ownership", render: (c) => <TextValue value={c.ownership} /> },
       { key: "degrees_offered", label: "Degrees offered", render: (c) => <TextValue value={c.degrees_offered} /> },
-      {
-        // From the CeDaR database (accessibility_info.accommodations_provided)
-        key: "accommodations",
-        label: "Available accommodations",
-        render: (c) => <ListValue items={c.accommodations} />,
-      },
     ],
   },
   {
     key: "accessibility",
     label: "Accessibility",
     rows: [
+      {
+        // From the CeDaR database (accessibility_info.accommodations_provided)
+        key: "accommodations",
+        label: "Available accommodations",
+        render: (c) => <ListValue items={c.accommodations} />,
+      },
       ratingRow("disability_services", "Disability Services"),
       ratingRow("physical_accessibility", "Physical Accessibility"),
       ratingRow("accessible_housing", "Accessible Housing"),
