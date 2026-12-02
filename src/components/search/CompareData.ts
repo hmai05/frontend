@@ -43,6 +43,9 @@ export interface CompareCollege {
   university_type: string | null;
   has_disability_services: boolean | null;
   disability_services_url: string | null;
+  // Accommodations the school reports to CeDaR, e.g. ["Extended test time", ...]
+  // (comes from accessibility_info.accommodations_provided in the backend)
+  accommodations: string[] | null;
   ratings: {
     ally_overall: number | null; // read from college.ratings.a11y_overall
     safety_overall: number | null;
@@ -104,6 +107,20 @@ function textOrJoinedList(value: unknown): string | null {
     return items.length > 0 ? items.join(", ") : null;
   }
   return nonEmptyText(value);
+}
+
+// Accepts "A, B, C" or ["A", "B", "C"] and returns a clean list.
+function listOrNull(value: unknown): string[] | null {
+  const raw = Array.isArray(value)
+    ? value
+    : typeof value === "string"
+      ? value.split(",")
+      : [];
+  const items = raw
+    .filter((v): v is string => typeof v === "string")
+    .map((s) => s.trim())
+    .filter((s) => s !== "");
+  return items.length > 0 ? items : null;
 }
 
 /* ---------- Demographics parsing ---------- */
@@ -306,6 +323,8 @@ export function toCompareCollege(college: College): CompareCollege {
     university_type: nonEmptyText(raw.university_type),
     has_disability_services: hasDisabilityServices ? true : null,
     disability_services_url: websiteUrl,
+    // CeDaR accommodations, stored as "Extended test time, Note-taking services, ..."
+    accommodations: listOrNull(info.accommodations_provided),
     ratings: {
       ally_overall: numberOrNull(ratings.a11y_overall),
       safety_overall: numberOrNull(ratings.safety_overall),

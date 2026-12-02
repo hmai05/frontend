@@ -109,6 +109,39 @@ function PercentValue({ value }: { value: number | null }) {
   return <Typography sx={valueTextSx}>{value.toFixed(1)}%</Typography>;
 }
 
+// Bulleted list (accommodations). A real <ul>/<li>, so screen readers say
+// "list, 7 items" and read each item. The bullet style is set explicitly
+// because CSS resets (e.g. Tailwind) remove bullets, and Safari/VoiceOver
+// stops announcing a list once its bullets are removed.
+function ListValue({ items }: { items: string[] | null }) {
+  if (items === null) {
+    return <Typography sx={muted}>No info yet</Typography>;
+  }
+  return (
+    <Box
+      component="ul"
+      sx={{
+        m: 0,
+        pl: 3,
+        listStyleType: "disc",
+        listStylePosition: "outside",
+        display: "inline-block", // list stays centered in the cell
+        textAlign: "left", // but each line reads left to right
+      }}
+    >
+      {items.map((item, i) => (
+        <Typography
+          component="li"
+          key={`${i}-${item}`}
+          sx={{ display: "list-item", fontSize: "1rem", fontWeight: 600, mb: 0.75 }}
+        >
+          {item}
+        </Typography>
+      ))}
+    </Box>
+  );
+}
+
 /* ---------- Diversity: campus vs. city ---------- */
 
 type GroupDef = { key: DemoKey; label: string };
@@ -307,6 +340,12 @@ const SECTIONS: SectionDef[] = [
       { key: "undergraduate", label: "Undergraduate", render: (c) => <CountValue value={c.undergraduate_enrollment} /> },
       { key: "ownership", label: "Ownership", render: (c) => <TextValue value={c.ownership} /> },
       { key: "degrees_offered", label: "Degrees offered", render: (c) => <TextValue value={c.degrees_offered} /> },
+      {
+        // From the CeDaR database (accessibility_info.accommodations_provided)
+        key: "accommodations",
+        label: "Available accommodations",
+        render: (c) => <ListValue items={c.accommodations} />,
+      },
     ],
   },
   {
@@ -490,7 +529,6 @@ export default function CompareTable({ colleges, onRemove }: CompareTableProps) 
 
       <TableContainer sx={{ mt: 2, overflowX: "auto" }}>
         <Table
-          aria-label="College comparison"
           sx={{
             tableLayout: "fixed", // equal-width college columns
             minWidth: 600,
@@ -500,14 +538,19 @@ export default function CompareTable({ colleges, onRemove }: CompareTableProps) 
             },
           }}
         >
+          {/* Table name for screen readers (better supported than aria-label) */}
+          <Box component="caption" sx={visuallyHidden}>
+            College comparison. Each column is a college, each row is a detail.
+          </Box>
           <TableHead>
             <TableRow>
-              <TableCell sx={{ ...rowLabelSx, fontSize: "1.1rem" }}>
+              <TableCell scope="col" sx={{ ...rowLabelSx, fontSize: "1.1rem" }}>
                 Colleges
               </TableCell>
               {colleges.map((college) => (
                 <TableCell
                   key={college.id}
+                  scope="col"
                   sx={{
                     position: "relative",
                     textAlign: "center",
@@ -516,23 +559,6 @@ export default function CompareTable({ colleges, onRemove }: CompareTableProps) 
                     py: 2.5,
                   }}
                 >
-                  <IconButton
-                    size="small"
-                    onClick={() => onRemove(college.id)}
-                    aria-label={`Remove ${college.name}, ${college.city} from comparison`}
-                    sx={{
-                      position: "absolute",
-                      top: 6,
-                      right: 6,
-                      "&:focus-visible": {
-                        outline: "2px solid",
-                        outlineColor: "primary.main",
-                        outlineOffset: "2px",
-                      },
-                    }}
-                  >
-                    <CloseIcon fontSize="small" />
-                  </IconButton>
                   <MuiLink
                     component={NextLink}
                     href={`/colleges/${college.slug}`}
@@ -551,6 +577,27 @@ export default function CompareTable({ colleges, onRemove }: CompareTableProps) 
                       {college.university_type}
                     </Typography>
                   )}
+                  {/* Remove button comes LAST in the code (it still shows in the
+                      top-right corner). Screen readers repeat the column header
+                      when moving between columns, so the college name is heard
+                      first instead of "Remove ... button". */}
+                  <IconButton
+                    size="small"
+                    onClick={() => onRemove(college.id)}
+                    aria-label={`Remove ${college.name}, ${college.city} from comparison`}
+                    sx={{
+                      position: "absolute",
+                      top: 6,
+                      right: 6,
+                      "&:focus-visible": {
+                        outline: "2px solid",
+                        outlineColor: "primary.main",
+                        outlineOffset: "2px",
+                      },
+                    }}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
                 </TableCell>
               ))}
             </TableRow>
@@ -579,49 +626,51 @@ export default function CompareTable({ colleges, onRemove }: CompareTableProps) 
                 </TableCell>
               </TableRow>
             )}
-
-            {/* One heading band + rows for each selected section */}
-            {visibleSections.map((section) => (
-              <React.Fragment key={section.key}>
-                <TableRow>
-                  <TableCell
-                    component="th"
-                    scope="colgroup"
-                    colSpan={colleges.length + 1}
-                    sx={{
-                      bgcolor: "grayscale.light",
-                      fontSize: "1.1rem",
-                      fontWeight: 700,
-                      textAlign: "left",
-                      py: 1.5,
-                    }}
-                  >
-                    {section.label}
-                    {section.description && (
-                      <Typography
-                        component="span"
-                        sx={{ display: "block", fontWeight: 400, fontSize: "0.95rem", mt: 0.5 }}
-                      >
-                        {section.description}
-                      </Typography>
-                    )}
-                  </TableCell>
-                </TableRow>
-                {section.rows.map((row) => (
-                  <TableRow key={row.key}>
-                    <TableCell component="th" scope="row" sx={rowLabelSx}>
-                      {row.label}
-                    </TableCell>
-                    {colleges.map((c) => (
-                      <TableCell key={c.id} sx={valueCellSx}>
-                        {row.render(c)}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </React.Fragment>
-            ))}
           </TableBody>
+
+          {/* One <tbody> per selected section. The heading band is a
+              "rowgroup" header, so screen readers can announce which section
+              (e.g. "General information") a row belongs to. */}
+          {visibleSections.map((section) => (
+            <TableBody key={section.key}>
+              <TableRow>
+                <TableCell
+                  component="th"
+                  scope="rowgroup"
+                  colSpan={colleges.length + 1}
+                  sx={{
+                    bgcolor: "grayscale.light",
+                    fontSize: "1.1rem",
+                    fontWeight: 700,
+                    textAlign: "left",
+                    py: 1.5,
+                  }}
+                >
+                  {section.label}
+                  {section.description && (
+                    <Typography
+                      component="span"
+                      sx={{ display: "block", fontWeight: 400, fontSize: "0.95rem", mt: 0.5 }}
+                    >
+                      {section.description}
+                    </Typography>
+                  )}
+                </TableCell>
+              </TableRow>
+              {section.rows.map((row) => (
+                <TableRow key={row.key}>
+                  <TableCell component="th" scope="row" sx={rowLabelSx}>
+                    {row.label}
+                  </TableCell>
+                  {colleges.map((c) => (
+                    <TableCell key={c.id} sx={valueCellSx}>
+                      {row.render(c)}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          ))}
         </Table>
       </TableContainer>
     </>
