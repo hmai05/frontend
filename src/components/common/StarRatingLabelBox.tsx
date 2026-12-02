@@ -1,4 +1,5 @@
 import { Box, Typography } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 import StarRateRoundedIcon from "@mui/icons-material/StarRateRounded";
 
 interface StarRatingLabelBoxProps {
@@ -29,29 +30,13 @@ export const StarRatingLabelBox = ({
     <Box
       sx={{
         display: "flex",
-        flexDirection: "column",
+        // dt comes first in the DOM (correct reading order for screen readers);
+        // column-reverse keeps the score visually on top
+        flexDirection: "column-reverse",
         alignItems: "center",
       }}
     >
-      <Box
-        component="dd"
-        sx={{
-          m: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center", // This centers the icon+text group
-          color: "text.primary",
-        }}
-      >
-        <StarRateRoundedIcon sx={{ color: ratingColor }} />
-        <Typography
-          variant="h6"
-          sx={{ fontWeight: 800, lineHeight: 1, color: ratingColor }}
-        >
-          {rating}
-          <span className="sr-only"> out of 5</span>
-        </Typography>
-      </Box>
+      {/* Term: the rating category */}
       <Typography
         component="dt"
         variant="caption"
@@ -59,6 +44,34 @@ export const StarRatingLabelBox = ({
       >
         {label}
       </Typography>
+
+      {/* Description: the score (not a heading, just styled large) */}
+      <Box
+        component="dd"
+        sx={{
+          m: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "text.primary",
+        }}
+      >
+        <StarRateRoundedIcon aria-hidden="true" sx={{ color: ratingColor }} />
+        <Typography
+          component="span"
+          sx={{
+            fontSize: "1.25rem",
+            fontWeight: 800,
+            lineHeight: 1,
+            color: ratingColor,
+          }}
+        >
+          {rating}
+          <Box component="span" sx={visuallyHidden}>
+            {" "}out of 5
+          </Box>
+        </Typography>
+      </Box>
     </Box>
   );
 };
