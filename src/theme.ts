@@ -137,8 +137,12 @@ theme = createTheme(theme, {
           borderRadius: "8px",
           transition: "background-color 0.4s ease",
           "&:focus-visible": {
-            outline: "2px solid",
-            outlineOffset: "4px",
+            outline: "3px solid #FFA500",
+            outlineOffset: "2px",
+          },
+          "&.Mui-focusVisible": {
+            outline: "3px solid #FFA500",
+            outlineOffset: "2px",
           },
         },
         outlined: {
@@ -150,7 +154,7 @@ theme = createTheme(theme, {
           props: { color: "primary" },
           style: {
             "&:focus-visible": {
-              outlineColor: theme.palette.primary.main,
+              outlineColor: "#FFA500",
             },
           },
         },
@@ -158,11 +162,55 @@ theme = createTheme(theme, {
           props: { color: "secondary" },
           style: {
             "&:focus-visible": {
-              outlineColor: theme.palette.secondary.main,
+              outlineColor: "#FFA500",
             },
           },
         },
       ],
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          "&:focus-visible": {
+            outline: "3px solid #FFA500",
+            outlineOffset: "2px",
+          },
+          "&.Mui-focusVisible": {
+            outline: "3px solid #FFA500",
+            outlineOffset: "2px",
+          },
+        },
+      },
+    },
+    MuiTextField: {
+      styleOverrides: {
+        root: {
+          "& .MuiOutlinedInput-root": {
+            "&:focus-visible": {
+              outline: "3px solid #FFA500",
+              outlineOffset: "2px",
+            },
+            "&.Mui-focusVisible": {
+              outline: "3px solid #FFA500",
+              outlineOffset: "2px",
+            },
+          },
+        },
+      },
+    },
+    MuiSelect: {
+      styleOverrides: {
+        root: {
+          "&:focus-visible": {
+            outline: "3px solid #FFA500",
+            outlineOffset: "2px",
+          },
+          "&.Mui-focusVisible": {
+            outline: "3px solid #FFA500",
+            outlineOffset: "2px",
+          },
+        },
+      },
     },
     MuiChip: {
       variants: [

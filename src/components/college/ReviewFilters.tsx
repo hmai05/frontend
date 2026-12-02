@@ -21,19 +21,20 @@ interface ReviewFiltersProps {
   onFiltersChange: (filteredReviews: ReviewEntry[]) => void;
 }
 
-// Topic color map - using distinct, accessible colors
+// Topic color map - using distinct, accessible colors (colorblind-safe palette)
+// Each color is visually distinct, high contrast, and colorblind-friendly
 const TOPIC_COLORS: Record<
   string,
   { bg: string; text: string; border: string }
 > = {
-  disability_services: { bg: "#E8F5E9", text: "#1B5E20", border: "#4CAF50" },
-  physical_accessibility: { bg: "#E3F2FD", text: "#0D47A1", border: "#2196F3" },
-  housing: { bg: "#FCE4EC", text: "#880E4F", border: "#E91E63" },
-  transportation: { bg: "#FFF3E0", text: "#9A3412", border: "#FF9800" },
-  lgbtq_inclusion: { bg: "#F3E5F5", text: "#4A148C", border: "#9C27B0" },
-  safety: { bg: "#FFEBEE", text: "#B71C1C", border: "#F44336" },
-  academic_accomodations: { bg: "#E0F2F1", text: "#004D40", border: "#009688" },
-  campus_culture: { bg: "#FFF8E1", text: "#7C5800", border: "#FBC02D" },
+  disability_services: { bg: "#E8F5E9", text: "#1B5E20", border: "#2E7D32" },     // Green
+  physical_accessibility: { bg: "#E3F2FD", text: "#0D47A1", border: "#1976D2" },  // Blue
+  housing: { bg: "#FFF3E0", text: "#9A3412", border: "#F57C00" },                 // Orange
+  transportation: { bg: "#E0F2F1", text: "#004D40", border: "#00897B" },          // Teal
+  lgbtq_inclusion: { bg: "#F3E5F5", text: "#4A148C", border: "#7B1FA2" },         // Purple
+  safety: { bg: "#FFEBEE", text: "#6A040F", border: "#C62828" },                  // Dark Red
+  academic_accomodations: { bg: "#F8BBD0", text: "#6A1B9A", border: "#C2185B" },  // Brighter Pink
+  campus_culture: { bg: "#FFF8E1", text: "#7C5800", border: "#FBC02D" },          // Yellow/Gold
 };
 
 // Get all unique topics from reviews

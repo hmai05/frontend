@@ -13,7 +13,7 @@ body {
 /* Accessibility: visible outline on whatever has keyboard focus */
 html :is(a, button, [role="button"], [role="tab"], [tabindex]):focus-visible,
 html .Mui-focusVisible {
-  outline: 3px solid currentColor;
+  outline: 3px solid #FFA500;
   outline-offset: 2px;
 }
 
