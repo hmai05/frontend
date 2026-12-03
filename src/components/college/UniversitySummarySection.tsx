@@ -3,9 +3,16 @@
  *
  * Displays campus overview information.
  * WCAG AAA compliant: proper text sizing (min 14px body), high contrast, clear visual separation.
+ *
+ * Accessibility: each stat is a label/value pair, so they're marked up as a
+ * description list (<dl> with <dt> label and <dd> value). Screen readers read
+ * "Total Enrollment, 47,000", and WAVE no longer flags the big bold numbers
+ * as "Possible heading".
  */
 
+import { ReactNode } from "react";
 import { Box, Typography, Link, Grid } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 import { UniversitySummary } from "@/types/college";
 import LinkIcon from "@mui/icons-material/Link";
 import GroupsIcon from "@mui/icons-material/Groups";
@@ -17,6 +24,26 @@ interface UniversitySummaryProps {
   brandColor?: string;
 }
 
+// Shared styles
+const labelSx = {
+  fontWeight: 600,
+  color: "text.secondary",
+  fontSize: "0.875rem",
+  textTransform: "uppercase",
+  letterSpacing: 0.3,
+} as const;
+
+const valueSx = {
+  m: 0, // browsers indent <dd> by default
+  fontWeight: 700,
+  color: "text.primary",
+} as const;
+
+// Removes default <dl> spacing so the layout looks the same as before
+const dlSx = { m: 0 } as const;
+
+const formatPercent = (value: number) => `${value.toFixed(1)}%`;
+
 export default function UniversitySummarySection({
   summary,
   brandColor,
@@ -26,6 +53,68 @@ export default function UniversitySummarySection({
   }
 
   const accentColor = brandColor || "#1976D2";
+  const iconSx = { color: accentColor, fontSize: "1.5rem" };
+
+  // Key stats (top row)
+  const keyStats: {
+    label: string;
+    value?: string;
+    icon: ReactNode;
+    fontSize: string;
+  }[] = [
+    {
+      label: "Total Enrollment",
+      value: summary.total_enrollment
+        ? summary.total_enrollment.toLocaleString()
+        : undefined,
+      icon: <GroupsIcon sx={iconSx} aria-hidden="true" />,
+      fontSize: "1.5rem",
+    },
+    {
+      label: "Undergraduates",
+      value: summary.undergrad_enrollment
+        ? summary.undergrad_enrollment.toLocaleString()
+        : undefined,
+      icon: <SchoolIcon sx={iconSx} aria-hidden="true" />,
+      fontSize: "1.5rem",
+    },
+    {
+      label: "School Type",
+      value: summary.school_type || undefined,
+      icon: <SchoolIcon sx={iconSx} aria-hidden="true" />,
+      fontSize: "1rem",
+    },
+    {
+      label: "Ownership",
+      value: summary.school_ownership || undefined,
+      icon: <BusinessIcon sx={iconSx} aria-hidden="true" />,
+      fontSize: "1rem",
+    },
+  ];
+  const visibleKeyStats = keyStats.filter((stat) => stat.value);
+
+  // Student demographics
+  const demo = summary.student_demographics;
+  const demographics: { label: string; value?: number }[] = demo
+    ? [
+        { label: "White", value: demo.white_percentage },
+        { label: "Black/African American", value: demo.black_percentage },
+        { label: "Hispanic/Latino", value: demo.hispanic_percentage },
+        { label: "Asian", value: demo.asian_percentage },
+        { label: "American Indian", value: demo.american_indian_percentage },
+        { label: "Multiracial", value: demo.multiracial_percentage },
+        { label: "Other", value: demo.other_percentage },
+        { label: "First-Generation", value: demo.first_generation_percentage },
+        {
+          label: "International Students",
+          value: demo.international_students_percentage,
+        },
+        { label: "Completion Rate", value: demo.completion_rate },
+      ]
+    : [];
+  const visibleDemographics = demographics.filter(
+    (item) => item.value !== undefined,
+  );
 
   return (
     <Box component="section" sx={{ py: 4 }}>
@@ -43,146 +132,31 @@ export default function UniversitySummarySection({
       </Typography>
 
       {/* Key Stats Grid - Clean, readable layout */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        {summary.total_enrollment && (
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Box>
+      {visibleKeyStats.length > 0 && (
+        <Grid container component="dl" spacing={3} sx={{ ...dlSx, mb: 3 }}>
+          {visibleKeyStats.map((stat) => (
+            <Grid key={stat.label} size={{ xs: 12, sm: 6, md: 3 }}>
               <Box
                 sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}
               >
-                <GroupsIcon sx={{ color: accentColor, fontSize: "1.5rem" }} />
-                <Typography
-                  variant="caption"
-                  sx={{
-                    fontWeight: 600,
-                    color: "text.secondary",
-                    fontSize: "0.875rem",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.3,
-                  }}
-                >
-                  Total Enrollment
+                {stat.icon}
+                <Typography component="dt" sx={labelSx}>
+                  {stat.label}
                 </Typography>
               </Box>
               <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 700,
-                  color: "text.primary",
-                  fontSize: "1.5rem",
-                }}
+                component="dd"
+                sx={{ ...valueSx, fontSize: stat.fontSize }}
               >
-                {summary.total_enrollment.toLocaleString()}
+                {stat.value}
               </Typography>
-            </Box>
-          </Grid>
-        )}
-
-        {summary.undergrad_enrollment && (
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Box>
-              <Box
-                sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}
-              >
-                <SchoolIcon sx={{ color: accentColor, fontSize: "1.5rem" }} />
-                <Typography
-                  variant="caption"
-                  sx={{
-                    fontWeight: 600,
-                    color: "text.secondary",
-                    fontSize: "0.875rem",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.3,
-                  }}
-                >
-                  Undergraduates
-                </Typography>
-              </Box>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 700,
-                  color: "text.primary",
-                  fontSize: "1.5rem",
-                }}
-              >
-                {summary.undergrad_enrollment.toLocaleString()}
-              </Typography>
-            </Box>
-          </Grid>
-        )}
-
-        {summary.school_type && (
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Box>
-              <Box
-                sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}
-              >
-                <SchoolIcon sx={{ color: accentColor, fontSize: "1.5rem" }} />
-                <Typography
-                  variant="caption"
-                  sx={{
-                    fontWeight: 600,
-                    color: "text.secondary",
-                    fontSize: "0.875rem",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.3,
-                  }}
-                >
-                  School Type
-                </Typography>
-              </Box>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 700,
-                  color: "text.primary",
-                  fontSize: "1rem",
-                }}
-              >
-                {summary.school_type}
-              </Typography>
-            </Box>
-          </Grid>
-        )}
-
-        {summary.school_ownership && (
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Box>
-              <Box
-                sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}
-              >
-                <BusinessIcon sx={{ color: accentColor, fontSize: "1.5rem" }} />
-                <Typography
-                  variant="caption"
-                  sx={{
-                    fontWeight: 600,
-                    color: "text.secondary",
-                    fontSize: "0.875rem",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.3,
-                  }}
-                >
-                  Ownership
-                </Typography>
-              </Box>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 700,
-                  color: "text.primary",
-                  fontSize: "1rem",
-                }}
-              >
-                {summary.school_ownership}
-              </Typography>
-            </Box>
-          </Grid>
-        )}
-      </Grid>
+            </Grid>
+          ))}
+        </Grid>
+      )}
 
       {/* Student Demographics - if available */}
-      {summary.student_demographics && (
+      {visibleDemographics.length > 0 && (
         <Box sx={{ mt: 4, pt: 4, borderTop: "1px solid #E0E0E0" }}>
           <Typography
             variant="subtitle2"
@@ -196,316 +170,20 @@ export default function UniversitySummarySection({
           >
             Student Demographics
           </Typography>
-          <Grid container spacing={2}>
-            {summary.student_demographics.white_percentage !== undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    White
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.white_percentage.toFixed(1)}%
-                  </Typography>
-                </Box>
+          <Grid container component="dl" spacing={2} sx={dlSx}>
+            {visibleDemographics.map((item) => (
+              <Grid key={item.label} size={{ xs: 12, sm: 6, md: 4 }}>
+                <Typography component="dt" sx={labelSx}>
+                  {item.label}
+                </Typography>
+                <Typography
+                  component="dd"
+                  sx={{ ...valueSx, fontSize: "1.25rem", mt: 0.5 }}
+                >
+                  {formatPercent(item.value as number)}
+                </Typography>
               </Grid>
-            )}
-            {summary.student_demographics.black_percentage !== undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Black/African American
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.black_percentage.toFixed(1)}%
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
-            {summary.student_demographics.hispanic_percentage !== undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Hispanic/Latino
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.hispanic_percentage.toFixed(
-                      1,
-                    )}
-                    %
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
-            {summary.student_demographics.asian_percentage !== undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Asian
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.asian_percentage.toFixed(1)}%
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
-            {summary.student_demographics.american_indian_percentage !==
-              undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    American Indian
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.american_indian_percentage.toFixed(
-                      1,
-                    )}
-                    %
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
-            {summary.student_demographics.multiracial_percentage !==
-              undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Multiracial
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.multiracial_percentage.toFixed(
-                      1,
-                    )}
-                    %
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
-            {summary.student_demographics.other_percentage !== undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Other
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.other_percentage.toFixed(1)}%
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
-            {summary.student_demographics.first_generation_percentage !==
-              undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    First-Generation
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.first_generation_percentage.toFixed(
-                      1,
-                    )}
-                    %
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
-            {summary.student_demographics.international_students_percentage !==
-              undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    International Students
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.international_students_percentage.toFixed(
-                      1,
-                    )}
-                    %
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
-            {summary.student_demographics.completion_rate !== undefined && (
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                <Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 600,
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                      textTransform: "uppercase",
-                      letterSpacing: 0.3,
-                    }}
-                  >
-                    Completion Rate
-                  </Typography>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      fontSize: "1.25rem",
-                      mt: 0.5,
-                    }}
-                  >
-                    {summary.student_demographics.completion_rate.toFixed(1)}%
-                  </Typography>
-                </Box>
-              </Grid>
-            )}
+            ))}
           </Grid>
         </Box>
       )}
@@ -578,8 +256,13 @@ export default function UniversitySummarySection({
                   "&:hover": { textDecoration: "underline" },
                 }}
               >
-                <LinkIcon sx={{ fontSize: "1rem" }} />
+                <LinkIcon sx={{ fontSize: "1rem" }} aria-hidden="true" />
                 Visit Campus Website
+                {/* Warn screen reader users that the link opens a new tab */}
+                <Box component="span" sx={visuallyHidden}>
+                  {" "}
+                  (opens in a new tab)
+                </Box>
               </Link>
             </Box>
           )}

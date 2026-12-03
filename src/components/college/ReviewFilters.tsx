@@ -143,9 +143,14 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
         {/* Sort Section */}
         <Box>
           <FormControl fullWidth size="small">
+            {/* Rendered as a <span> (not <label>): a <label> must point at a
+                native input, so WAVE reports it as an "orphaned form label".
+                The Select below is linked to this text via aria-labelledby. */}
             <FormLabel
               id="sort-label"
+              component="span"
               sx={{
+                display: "block",
                 fontWeight: 600,
                 fontSize: "0.875rem",
                 color: "text.primary",
@@ -159,6 +164,9 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
             </FormLabel>
             <Select
               labelId="sort-label"
+              // Accessibility: also label MUI's hidden native <input>,
+              // otherwise WAVE reports "Missing form label"
+              inputProps={{ "aria-labelledby": "sort-label" }}
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as "recent" | "oldest")}
               sx={{
@@ -190,9 +198,14 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
         </Box>
 
         {/* Reviewer Type Filter */}
-        <Box>
+        {/* fieldset + legend groups the checkboxes under "Reviewer Type"
+            for screen readers (fixes the orphaned label alert) */}
+        <FormControl component="fieldset" sx={{ m: 0, p: 0, border: 0 }}>
           <FormLabel
+            component="legend"
             sx={{
+              p: 0,
+              "&.Mui-focused": { color: "text.primary" },
               fontWeight: 600,
               fontSize: "0.875rem",
               color: "text.primary",
@@ -244,11 +257,11 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
               />
             ))}
           </Box>
-        </Box>
+        </FormControl>
 
         {/* Topic Filter */}
         {allTopics.length > 0 && (
-          <Box>
+          <Box role="group" aria-labelledby="topics-label">
             <Box
               sx={{
                 display: "flex",
@@ -257,7 +270,10 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                 mb: 1.5,
               }}
             >
+              {/* <span> instead of <label>: the topics are buttons, not inputs */}
               <FormLabel
+                id="topics-label"
+                component="span"
                 sx={{
                   fontWeight: 600,
                   fontSize: "0.875rem",
@@ -273,6 +289,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                   size="small"
                   startIcon={<ClearIcon />}
                   onClick={handleClearTopicFilters}
+                  aria-label="Clear topic filters"
                   sx={{
                     textTransform: "none",
                     fontSize: "0.875rem",
@@ -303,6 +320,8 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
                         setSelectedTopics([...selectedTopics, topic]);
                       }
                     }}
+                    // Tells screen readers whether this topic is selected
+                    aria-pressed={isSelected}
                     variant={isSelected ? "filled" : "outlined"}
                     sx={{
                       backgroundColor: isSelected ? colors.bg : "white",
@@ -336,6 +355,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
           >
             <Typography
               variant="caption"
+              role="status"
               sx={{
                 color: "text.secondary",
                 fontStyle: "italic",
@@ -348,6 +368,7 @@ const ReviewFilters = ({ reviews, onFiltersChange }: ReviewFiltersProps) => {
               size="small"
               startIcon={<ClearIcon />}
               onClick={handleClearAllFilters}
+              aria-label="Clear all filters"
               sx={{
                 textTransform: "none",
                 fontSize: "0.875rem",

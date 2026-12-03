@@ -16,6 +16,7 @@ import {
   Tabs,
   Tab,
 } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 import { CityOverview } from "@/types/college";
 import { useState } from "react";
 import DirectionsTransitIcon from "@mui/icons-material/DirectionsTransit";
@@ -41,6 +42,14 @@ export default function CityOverviewSection({
   if (!data || Object.keys(data).length === 0) {
     return null;
   }
+
+  // Build the tab list from the data that exists, so the Diversity tab still
+  // works when a city has no transit data (before, it was hard-coded to index 1)
+  const tabs = [
+    data.transit_accessibility ? "transit" : null,
+    data.diversity ? "diversity" : null,
+  ].filter(Boolean) as ("transit" | "diversity")[];
+  const activeKey = tabs[activeTab] ?? tabs[0];
 
   const getScoreLabel = (score: number) => {
     if (score >= 75) return "Excellent";
@@ -78,29 +87,42 @@ export default function CityOverviewSection({
 
       {/* Tabs */}
       <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 3 }}>
-        <Tabs value={activeTab} onChange={(e, v) => setActiveTab(v)}>
-          {data.transit_accessibility && (
+        <Tabs
+          value={tabs.indexOf(activeKey)}
+          onChange={(e, v) => setActiveTab(v)}
+          aria-label="City overview"
+        >
+          {tabs.map((key) => (
             <Tab
-              icon={<DirectionsTransitIcon sx={{ mr: 1 }} />}
-              label="Transit"
+              key={key}
+              // Connect each tab to its panel for screen readers
+              id={`city-tab-${key}`}
+              aria-controls={`city-tabpanel-${key}`}
+              icon={
+                key === "transit" ? (
+                  <DirectionsTransitIcon sx={{ mr: 1 }} aria-hidden="true" />
+                ) : (
+                  <PeopleIcon sx={{ mr: 1 }} aria-hidden="true" />
+                )
+              }
+              label={key === "transit" ? "Transit" : "Diversity"}
               iconPosition="start"
               sx={{ textTransform: "none" }}
             />
-          )}
-          {data.diversity && (
-            <Tab
-              icon={<PeopleIcon sx={{ mr: 1 }} />}
-              label="Diversity"
-              iconPosition="start"
-              sx={{ textTransform: "none" }}
-            />
-          )}
+          ))}
         </Tabs>
       </Box>
 
       {/* TRANSIT TAB */}
-      {activeTab === 0 && data.transit_accessibility && (
-        <Box>
+      {/* Panels stay on the page (hidden when inactive) so the tabs'
+          aria-controls always point to an element that exists */}
+      {data.transit_accessibility && (
+        <Box
+          role="tabpanel"
+          id="city-tabpanel-transit"
+          aria-labelledby="city-tab-transit"
+          hidden={activeKey !== "transit"}
+        >
           {/* Scoring Scale Reference - shown once at top */}
           <Box
             sx={{
@@ -113,9 +135,12 @@ export default function CityOverviewSection({
             role="complementary"
             aria-label="Scoring scale reference for transit metrics"
           >
+            {/* Real heading (fixes WAVE "Possible heading") */}
             <Typography
               variant="caption"
+              component="h3"
               sx={{
+                m: 0,
                 fontWeight: 600,
                 color: 'text.secondary',
                 display: 'block',
@@ -192,6 +217,9 @@ export default function CityOverviewSection({
                   borderRadius: 1,
                 }}
               >
+                {/* Overall score: a <div> with <span>s instead of a short, big <p>,
+                    so WAVE doesn't flag the number as a "Possible heading".
+                    The hidden text gives screen readers context for the number. */}
                 <Box
                   sx={{
                     display: "flex",
@@ -200,10 +228,15 @@ export default function CityOverviewSection({
                     mb: 1,
                   }}
                 >
+                  <Box component="span" sx={visuallyHidden}>
+                    Overall transit accessibility score:
+                  </Box>
                   <Typography
                     variant="h3"
-                    component="p"
+                    component="span"
                     sx={{
+                      display: "block",
+                      lineHeight: 1.2,
                       fontWeight: 700,
                       color: (theme) => {
                         const score = data.transit_accessibility?.overall_score || 0;
@@ -219,7 +252,9 @@ export default function CityOverviewSection({
                   </Typography>
                   <Typography
                     variant="body1"
+                    component="span"
                     sx={{
+                      display: "block",
                       fontWeight: 600,
                       color: (theme) => {
                         const score = data.transit_accessibility?.overall_score || 0;
@@ -308,8 +343,13 @@ export default function CityOverviewSection({
       )}
 
       {/* DIVERSITY TAB */}
-      {activeTab === 1 && data.diversity && (
-        <Box>
+      {data.diversity && (
+        <Box
+          role="tabpanel"
+          id="city-tabpanel-diversity"
+          aria-labelledby="city-tab-diversity"
+          hidden={activeKey !== "diversity"}
+        >
           <Typography
             variant="body2"
             sx={{
