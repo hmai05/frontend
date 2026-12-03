@@ -48,44 +48,53 @@ const inputTextSx = {
   },
 };
 
-// Screen reader text for each star, e.g. "1 star, lowest" / "5 stars, highest"
-const getStarLabelText = (starValue: number) => {
-  const base = `${starValue} star${starValue !== 1 ? "s" : ""}`;
-  if (starValue === 1) return `${base}, lowest`;
-  if (starValue === 5) return `${base}, highest`;
-  return base;
-};
+// Screen reader text for each star: "1 star", "2 stars" ... "5 stars".
+// The scale (1 = low, 5 = high) is explained in each question's subtext,
+// and the question itself is read once as the name of the star group.
+const getStarLabelText = (starValue: number) =>
+  `${starValue} star${starValue !== 1 ? "s" : ""}`;
 
 function ReviewQuestion({ question, onChange, value, error, errorMessage }: ReviewQuestionProps) {
   // Error message id, so inputs can point to it with aria-describedby
   const errorId = `${question.id}-error`;
   const hasError = Boolean(error && errorMessage);
+
+  // Star questions: the fieldset around the stars is given role="radiogroup",
+  // which screen readers announce more reliably than a plain group when
+  // tabbing in.
+  const isStar =
+    question.type === "star-rating" || question.type === "star-rating-optional";
+  const descriptionIds =
+    [
+      question.subtext ? `${question.id}-subtext` : null,
+      hasError ? errorId : null,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const renderInput = (question: Question) => {
     switch (question.type) {
       case "star-rating":
       case "star-rating-optional":
         return (
+          // The scale is explained in the question's subtext
+          // ("Rate from 1 star (low) to 5 stars (high)"), so no Low/High labels
           <Stack
             direction="row"
             alignItems="center"
             spacing={1.5}
             sx={{ flexWrap: "wrap" }}
           >
-            {/* Visual label only; screen readers hear "1 star, lowest" instead */}
-            <Typography
-              aria-hidden="true"
-              sx={{ color: TEXT_COLOR, fontWeight: 400, fontSize: "1.25rem" }}
-            >
-              Low
-            </Typography>
             <Rating
               name={question.id}
               id={question.id}
-              aria-labelledby={`${question.id}-label`}
-              aria-required={question.required}
+              // No ARIA label here: the surrounding fieldset is the radio
+              // group, named by its <legend> (the question). One group, one
+              // name, so the question isn't read twice.
               value={typeof value === "number" ? value : 0}
               onChange={(e, newValue) => onChange?.(question.id, newValue)}
               getLabelText={getStarLabelText}
+              // MUI's default for "no rating chosen" is just "Empty"
+              emptyLabelText="No rating selected"
               // Thin black outline for empty stars (MUI's default outline is thick)
               emptyIcon={
                 <StarIcon
@@ -114,13 +123,6 @@ function ReviewQuestion({ question, onChange, value, error, errorMessage }: Revi
                 "& .MuiRating-iconHover": { color: "#B26A00" },
               }}
             />
-            {/* Visual label only; screen readers hear "5 stars, highest" instead */}
-            <Typography
-              aria-hidden="true"
-              sx={{ color: TEXT_COLOR, fontWeight: 400, fontSize: "1.25rem" }}
-            >
-              High
-            </Typography>
           </Stack>
         );
       case "yes-no":
@@ -351,6 +353,11 @@ function ReviewQuestion({ question, onChange, value, error, errorMessage }: Revi
   return (
     <FormControl
       component="fieldset"
+      // Star questions: the fieldset itself is the radio group for the stars.
+      // Its name comes from the <legend> (the question) and its description
+      // from the subtext, e.g. "How safe do you feel on this campus?,
+      // radio group, Rate from 1 star (low) to 5 stars (high)"
+      role={isStar ? "radiogroup" : undefined}
       required={question.required}
       sx={{ py: 4, "&:focus": { outline: "none" } }}
       fullWidth
@@ -359,14 +366,7 @@ function ReviewQuestion({ question, onChange, value, error, errorMessage }: Revi
       tabIndex={-1}
       // Screen readers read the subtext (and the error, if any) as the
       // description of this question
-      aria-describedby={
-        [
-          question.subtext ? `${question.id}-subtext` : null,
-          hasError ? errorId : null,
-        ]
-          .filter(Boolean)
-          .join(" ") || undefined
-      }
+      aria-describedby={descriptionIds}
     >
       <FormLabel
         component="legend"

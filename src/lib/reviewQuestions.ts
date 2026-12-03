@@ -44,21 +44,23 @@ export const reviewQuestions: Question[] = [
     category: "Step 2",
     type: "star-rating",
     question:
-      "How would you rate the overall accessibility of this university?",
+      "How would you rate the overall accessibility of this university? Rate from 1 star (low) to 5 stars (high).",
     required: false,
   },
   {
     id: "safety_rating",
     category: "Step 2",
     type: "star-rating",
-    question: "How safe do you feel on this campus?",
+    question:
+      "How safe do you feel on this campus? Rate from 1 star (low) to 5 stars (high).",
     required: false,
   },
   {
     id: "inclusivity_rating",
     category: "Step 2",
     type: "star-rating",
-    question: "How inclusive do you feel this university is?",
+    question:
+      "How inclusive do you feel this university is? Rate from 1 star (low) to 5 stars (high).",
     required: false,
   },
 
@@ -99,87 +101,97 @@ export const reviewQuestions: Question[] = [
     id: "disability_services_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Disability Services",
+    question: "Rate Disability Services from 1 star (low) to 5 stars (high)",
     subtext:
-      "Support and accommodations provided for students with disabilities",
+      "Support and accommodations provided for students with disabilities.",
   },
   {
     id: "academic_accomodations_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Academic Accommodations",
-    subtext: "Accommodations for class attendance, testing, and coursework",
+    question: "Rate Academic Accommodations from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Accommodations for class attendance, testing, and coursework.",
   },
   {
     id: "physical_accessibility_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Physical Accessibility",
-    subtext: "Accessible buildings, ramps, elevators, and campus layout",
+    question: "Rate Physical Accessibility from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Accessible buildings, ramps, elevators, and campus layout.",
   },
   {
     id: "accessible_housing_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Accessible Housing",
-    subtext: "Housing options for students with accessibility needs",
+    question: "Rate Accessible Housing from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Housing options for students with accessibility needs.",
   },
   {
     id: "transportation_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Transportation",
-    subtext: "Campus shuttle, parking, or public transit accessibility",
+    question: "Rate Transportation from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Campus shuttle, parking, or public transit accessibility.",
   },
   {
     id: "digital_accessibility_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Digital Accessibility",
+    question: "Rate Digital Accessibility from 1 star (low) to 5 stars (high)",
     subtext:
-      "Accessibility of websites, learning platforms, and course materials",
+      "Accessibility of websites, learning platforms, and course materials.",
   },
   {
     id: "lgbtq_inclusion_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "LGBTQ+ Inclusion",
-    subtext: "Support and inclusivity for LGBTQ+ students",
+    question: "Rate LGBTQ+ Inclusion from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Support and inclusivity for LGBTQ+ students.",
   },
   {
     id: "racial_cultural_inclusion_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Racial and Cultural Inclusion",
-    subtext: "Inclusivity for students of color and from different cultures",
+    question: "Rate Racial and Cultural Inclusion from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Inclusivity for students of color and from different cultures.",
   },
   {
     id: "religious_tolerance_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Religious Tolerance",
-    subtext: "Support for students of different faith backgrounds",
+    question: "Rate Religious Tolerance from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Support for students of different faith backgrounds.",
   },
   {
     id: "campus_diversity_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Campus Diversity",
-    subtext: "Overall diversity of student body and campus community",
+    question: "Rate Campus Diversity from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Overall diversity of student body and campus community.",
   },
   {
     id: "peer_support_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Peer Support",
-    subtext: "Support from other students and community on campus",
+    question: "Rate Peer Support from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Support from other students and community on campus.",
   },
   {
     id: "liberal_climate_rating",
     category: "Step 3",
     type: "star-rating-optional",
-    question: "Liberal Climate",
-    subtext: "Openness to diverse perspectives and free expression",
+    question: "Rate Liberal Climate from 1 star (low) to 5 stars (high)",
+    subtext:
+      "Openness to diverse perspectives and free expression.",
   },
 
   // ====== STEP 4: Reviewer Context (All Optional) ======
@@ -215,7 +227,7 @@ export const reviewQuestions: Question[] = [
     id: "race_ethnicity_text",
     category: "Step 4",
     type: "text",
-    question: "Please specify (optional)",
+    question: "If none of the race/ethnicity options above describe you, feel free to self-describe here. (Optional)",
     placeholder: "Enter additional details...",
   },
   {
