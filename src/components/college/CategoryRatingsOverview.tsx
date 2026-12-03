@@ -1,6 +1,15 @@
-import React from "react";
-import { Box, Typography, Stack, Rating, Grid } from "@mui/material";
+import React, { useId, useState } from "react";
+import {
+  Box,
+  Typography,
+  Stack,
+  Rating,
+  Grid,
+  Collapse,
+  ButtonBase,
+} from "@mui/material";
 import { visuallyHidden } from "@mui/utils";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { CategoryRatingAverage } from "@/types/college";
 
 interface CategoryRatingsOverviewProps {
@@ -68,6 +77,10 @@ const CATEGORY_ORDER = [
 const CategoryRatingsOverview = ({
   categoryRatings,
 }: CategoryRatingsOverviewProps) => {
+  // Expanded by default; the user can collapse the detailed list.
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
+
   if (!categoryRatings || Object.keys(categoryRatings).length === 0) {
     return null;
   }
@@ -97,166 +110,191 @@ const CategoryRatingsOverview = ({
   return (
     <Box sx={{ mt: 2 }}>
       <Typography
-        variant="subtitle2"
-        component="h2"
-        sx={{
-          fontWeight: 700,
-          color: "text.primary",
-          mb: 2,
-          fontSize: "0.9rem",
-        }}
+        component="h3"
+        sx={{ m: 0, fontWeight: 700, fontSize: "0.9rem" }}
       >
-        Detailed Category Ratings
+        <ButtonBase
+          onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          sx={{
+            width: "100%",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            py: 1,
+            borderRadius: 1,
+            font: "inherit",
+            color: "text.primary",
+            textAlign: "left",
+            "&:hover": { bgcolor: "action.hover" },
+            "&.Mui-focusVisible": {
+              outline: "2px solid",
+              outlineColor: "primary.main",
+            },
+          }}
+        >
+          Detailed Category Ratings
+          <ExpandMoreIcon
+            aria-hidden="true"
+            sx={{
+              transition: "transform 0.2s",
+              transform: expanded ? "rotate(180deg)" : "none",
+            }}
+          />
+        </ButtonBase>
       </Typography>
-      <Grid container spacing={2}>
-        {/* Left Column */}
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <Stack spacing={0}>
-            {leftColumn.map(([category, data]) => (
-              <Box
-                key={category}
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  py: 1,
-                  borderBottom: "1px solid #E0E0E0",
-                }}
-              >
-                <Box sx={{ flex: 1 }}>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: "text.primary",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {formatCategoryLabel(category)}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                    }}
-                  >
-                    {formatContributors(data.count)}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Rating
-                    value={data.average}
-                    readOnly
-                    precision={0.1}
-                    size="small"
-                    // Stars are visual only. MUI gives read-only ratings
-                    // role="img", so screen readers add "image". The hidden
-                    // text below says the rating instead.
-                    aria-hidden="true"
-                    sx={{
-                      "& .MuiRating-icon": {
-                        color: "#FFC107",
-                      },
-                    }}
-                  />
-                  <Typography
-                    variant="body2"
-                    // Visible number only; screen readers get the hidden
-                    // text below so they don't hear the rating twice
-                    aria-hidden="true"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      minWidth: "30px",
-                      textAlign: "right",
-                    }}
-                  >
-                    {data.average.toFixed(1)}
-                  </Typography>
-                  {/* One string, e.g. "4.0 out of 5 stars", read only by screen readers */}
-                  <Box component="span" sx={visuallyHidden}>
-                    {formatStarLabel(data.average)}
+      <Collapse in={expanded} id={panelId}>
+        <Grid container spacing={2} sx={{ mt: 1 }}>
+          {/* Left Column */}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Stack spacing={0}>
+              {leftColumn.map(([category, data]) => (
+                <Box
+                  key={category}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    py: 1,
+                    borderBottom: "1px solid #E0E0E0",
+                  }}
+                >
+                  <Box sx={{ flex: 1 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: "text.primary",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {formatCategoryLabel(category)}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "text.secondary",
+                        fontSize: "0.875rem",
+                      }}
+                    >
+                      {formatContributors(data.count)}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Rating
+                      value={data.average}
+                      readOnly
+                      precision={0.1}
+                      size="small"
+                      // Stars are visual only. MUI gives read-only ratings
+                      // role="img", so screen readers add "image". The hidden
+                      // text below says the rating instead.
+                      aria-hidden="true"
+                      sx={{
+                        "& .MuiRating-icon": {
+                          color: "#FFC107",
+                        },
+                      }}
+                    />
+                    <Typography
+                      variant="body2"
+                      // Visible number only; screen readers get the hidden
+                      // text below so they don't hear the rating twice
+                      aria-hidden="true"
+                      sx={{
+                        fontWeight: 700,
+                        color: "text.primary",
+                        minWidth: "30px",
+                        textAlign: "right",
+                      }}
+                    >
+                      {data.average.toFixed(1)}
+                    </Typography>
+                    {/* One string, e.g. "4.0 out of 5 stars", read only by screen readers */}
+                    <Box component="span" sx={visuallyHidden}>
+                      {formatStarLabel(data.average)}
+                    </Box>
                   </Box>
                 </Box>
-              </Box>
-            ))}
-          </Stack>
-        </Grid>
+              ))}
+            </Stack>
+          </Grid>
 
-        {/* Right Column */}
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <Stack spacing={0}>
-            {rightColumn.map(([category, data]) => (
-              <Box
-                key={category}
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  py: 1,
-                  borderBottom: "1px solid #E0E0E0",
-                }}
-              >
-                <Box sx={{ flex: 1 }}>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: "text.primary",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {formatCategoryLabel(category)}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: "text.secondary",
-                      fontSize: "0.875rem",
-                    }}
-                  >
-                    {formatContributors(data.count)}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Rating
-                    value={data.average}
-                    readOnly
-                    precision={0.1}
-                    size="small"
-                    // Stars are visual only. MUI gives read-only ratings
-                    // role="img", so screen readers add "image". The hidden
-                    // text below says the rating instead.
-                    aria-hidden="true"
-                    sx={{
-                      "& .MuiRating-icon": {
-                        color: "#FFC107",
-                      },
-                    }}
-                  />
-                  <Typography
-                    variant="body2"
-                    // Visible number only; screen readers get the hidden
-                    // text below so they don't hear the rating twice
-                    aria-hidden="true"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.primary",
-                      minWidth: "30px",
-                      textAlign: "right",
-                    }}
-                  >
-                    {data.average.toFixed(1)}
-                  </Typography>
-                  {/* One string, e.g. "4.0 out of 5 stars", read only by screen readers */}
-                  <Box component="span" sx={visuallyHidden}>
-                    {formatStarLabel(data.average)}
+          {/* Right Column */}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Stack spacing={0}>
+              {rightColumn.map(([category, data]) => (
+                <Box
+                  key={category}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    py: 1,
+                    borderBottom: "1px solid #E0E0E0",
+                  }}
+                >
+                  <Box sx={{ flex: 1 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: "text.primary",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {formatCategoryLabel(category)}
+                    </Typography>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: "text.secondary",
+                        fontSize: "0.875rem",
+                      }}
+                    >
+                      {formatContributors(data.count)}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Rating
+                      value={data.average}
+                      readOnly
+                      precision={0.1}
+                      size="small"
+                      // Stars are visual only. MUI gives read-only ratings
+                      // role="img", so screen readers add "image". The hidden
+                      // text below says the rating instead.
+                      aria-hidden="true"
+                      sx={{
+                        "& .MuiRating-icon": {
+                          color: "#FFC107",
+                        },
+                      }}
+                    />
+                    <Typography
+                      variant="body2"
+                      // Visible number only; screen readers get the hidden
+                      // text below so they don't hear the rating twice
+                      aria-hidden="true"
+                      sx={{
+                        fontWeight: 700,
+                        color: "text.primary",
+                        minWidth: "30px",
+                        textAlign: "right",
+                      }}
+                    >
+                      {data.average.toFixed(1)}
+                    </Typography>
+                    {/* One string, e.g. "4.0 out of 5 stars", read only by screen readers */}
+                    <Box component="span" sx={visuallyHidden}>
+                      {formatStarLabel(data.average)}
+                    </Box>
                   </Box>
                 </Box>
-              </Box>
-            ))}
-          </Stack>
+              ))}
+            </Stack>
+          </Grid>
         </Grid>
-      </Grid>
+      </Collapse>
     </Box>
   );
 };

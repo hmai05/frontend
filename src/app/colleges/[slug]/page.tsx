@@ -20,6 +20,7 @@ import CollegeCard from "@/components/common/CollegeCard";
 import AccessibilityInfoSection from "@/components/college/AccessibilityInfoSection";
 import UniversitySummarySection from "@/components/college/UniversitySummarySection";
 import CityOverviewSection from "@/components/college/CityOverviewSection";
+import RatingsSection from "@/components/common/RatingsSection";
 import { FEATURE_FLAGS } from "@/config/flag";
 import NotFound from "@/app/not-found";
 import SummaryCard from "@/components/college/SummaryCard";
@@ -145,6 +146,31 @@ export default function CollegeSlugPage({
               brandColor={college.brand_color}
             />
           )}
+
+          {/**Ratings Section: the 3 overall ratings, plus the collapsible detailed category ratings */}
+          <Box
+            component="section"
+            aria-labelledby="ratings-header"
+            sx={{ py: 4 }}
+          >
+            <Typography
+              id="ratings-header"
+              variant="h4"
+              component="h2"
+              sx={{
+                fontWeight: 700,
+                fontSize: { xs: "1.75rem", md: "2.125rem" },
+                color: "text.primary",
+              }}
+            >
+              Ratings
+            </Typography>
+            <RatingsSection
+              ratings={college.ratings || {}}
+              categoryRatings={college.category_rating_averages}
+              variant="full"
+            />
+          </Box>
 
           <Grid container spacing={3} py={3} alignItems="start">
             {/* Left Side: Summary Cards (NOT YET IMPLEMENTED, JUST UI PLACEHOLDER) */}

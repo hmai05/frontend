@@ -11,7 +11,7 @@
  */
 
 import { ReactNode } from "react";
-import { Box, Typography, Link, Grid } from "@mui/material";
+import { Box, Typography, Link, Grid, Tooltip } from "@mui/material";
 import { visuallyHidden } from "@mui/utils";
 import { UniversitySummary } from "@/types/college";
 import LinkIcon from "@mui/icons-material/Link";
@@ -43,6 +43,229 @@ const valueSx = {
 const dlSx = { m: 0 } as const;
 
 const formatPercent = (value: number) => `${value.toFixed(1)}%`;
+
+type Demographics = NonNullable<UniversitySummary["student_demographics"]>;
+
+// Each group keeps the same color on every college page, whatever its size.
+const ETHNICITY_GROUPS: {
+  key: keyof Demographics;
+  label: string;
+  color: string;
+}[] = [
+  { key: "white_percentage", label: "White", color: "#257de0" },
+  { key: "asian_percentage", label: "Asian", color: "#f47230" },
+  { key: "hispanic_percentage", label: "Hispanic/Latino", color: "#00b894" },
+  { key: "multiracial_percentage", label: "Multiracial", color: "#f2a600" },
+  {
+    key: "black_percentage",
+    label: "Black/African American",
+    color: "#ee7fac",
+  },
+  { key: "other_percentage", label: "Other", color: "#6a4ce2" },
+  {
+    key: "american_indian_percentage",
+    label: "American Indian",
+    color: "#ec4647",
+  },
+];
+
+const TRACK_COLOR = "#EEEEEE";
+
+const sectionLabelSx = {
+  fontWeight: 600,
+  color: "text.secondary",
+  fontSize: "0.8125rem",
+  textTransform: "uppercase",
+  letterSpacing: 0.4,
+  mb: 1.5,
+} as const;
+
+function EthnicityBreakdown({ demographics }: { demographics: Demographics }) {
+  const groups = ETHNICITY_GROUPS.map((g) => ({
+    ...g,
+    value: demographics[g.key],
+  }))
+    .filter((g): g is typeof g & { value: number } => g.value !== undefined)
+    .sort((a, b) => b.value - a.value);
+
+  if (groups.length === 0) return null;
+
+  const reported = groups.reduce((sum, g) => sum + g.value, 0);
+  const notReported = Math.max(0, 100 - reported);
+  const legend = [
+    ...groups,
+    ...(notReported >= 0.1
+      ? [
+          {
+            key: "not_reported",
+            label: "Not reported",
+            color: TRACK_COLOR,
+            value: notReported,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <Box>
+      <Typography component="h4" sx={sectionLabelSx}>
+        Race &amp; Ethnicity
+      </Typography>
+
+      {/* Stacked bar: segments separated by 2px gaps, unreported share is the empty track */}
+      <Box
+        role="img"
+        aria-label={legend
+          .map((g) => `${g.label} ${g.value.toFixed(1)}%`)
+          .join(", ")}
+        sx={{
+          display: "flex",
+          gap: "2px",
+          height: 12,
+          borderRadius: 1,
+          overflow: "hidden",
+          bgcolor: TRACK_COLOR,
+        }}
+      >
+        {groups.map((g) => (
+          <Tooltip
+            key={g.key}
+            title={`${g.label}: ${g.value.toFixed(1)}%`}
+            arrow
+            placement="top"
+          >
+            <Box
+              sx={{
+                width: `${g.value}%`,
+                bgcolor: g.color,
+                flexShrink: 0,
+                "&:hover": { opacity: 0.8 },
+              }}
+            />
+          </Tooltip>
+        ))}
+      </Box>
+
+      {/* Legend: highest to lowest, filling top to bottom, then left to right */}
+      <Box
+        component="dl"
+        aria-label="Race and ethnicity breakdown"
+        sx={{
+          m: 0,
+          mt: 2,
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+          gridTemplateRows: {
+            sm: `repeat(${Math.ceil(legend.length / 2)}, auto)`,
+          },
+          gridAutoFlow: { xs: "row", sm: "column" },
+          columnGap: 5,
+          rowGap: 1,
+        }}
+      >
+        {legend.map((g) => (
+          <Box
+            key={g.key}
+            sx={{ display: "flex", alignItems: "center", gap: 1.25 }}
+          >
+            <Box
+              sx={{
+                width: 10,
+                height: 10,
+                borderRadius: "50%",
+                bgcolor: g.color,
+                flexShrink: 0,
+                boxShadow:
+                  g.color === TRACK_COLOR ? "inset 0 0 0 1px #C2C2C2" : "none",
+              }}
+              aria-hidden="true"
+            />
+            <Typography
+              component="dt"
+              sx={{ flex: 1, fontSize: "0.9375rem", color: "text.secondary" }}
+            >
+              {g.label}
+            </Typography>
+            <Typography
+              component="dd"
+              sx={{
+                m: 0,
+                fontSize: "0.9375rem",
+                fontWeight: 600,
+                color: "text.primary",
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {formatPercent(g.value)}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+function PercentMeter({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: number;
+  color: string;
+}) {
+  const clamped = Math.min(100, Math.max(0, value));
+  return (
+    <Box>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          mb: 1,
+        }}
+      >
+        <Typography
+          component="dt"
+          sx={{ fontSize: "0.9375rem", color: "text.secondary" }}
+        >
+          {label}
+        </Typography>
+        <Typography
+          component="dd"
+          sx={{
+            m: 0,
+            fontSize: "1.125rem",
+            fontWeight: 700,
+            color: "text.primary",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {formatPercent(value)}
+        </Typography>
+      </Box>
+      {/* Visual only: the dt/dd above already give screen readers the value */}
+      <Box
+        aria-hidden="true"
+        sx={{
+          height: 6,
+          borderRadius: 1,
+          bgcolor: TRACK_COLOR,
+          overflow: "hidden",
+        }}
+      >
+        <Box
+          sx={{
+            width: `${clamped}%`,
+            height: "100%",
+            bgcolor: color,
+            borderRadius: 1,
+          }}
+        />
+      </Box>
+    </Box>
+  );
+}
 
 export default function UniversitySummarySection({
   summary,
@@ -95,26 +318,20 @@ export default function UniversitySummarySection({
 
   // Student demographics
   const demo = summary.student_demographics;
-  const demographics: { label: string; value?: number }[] = demo
+  const meters = demo
     ? [
-        { label: "White", value: demo.white_percentage },
-        { label: "Black/African American", value: demo.black_percentage },
-        { label: "Hispanic/Latino", value: demo.hispanic_percentage },
-        { label: "Asian", value: demo.asian_percentage },
-        { label: "American Indian", value: demo.american_indian_percentage },
-        { label: "Multiracial", value: demo.multiracial_percentage },
-        { label: "Other", value: demo.other_percentage },
-        { label: "First-Generation", value: demo.first_generation_percentage },
+        { label: "First-generation", value: demo.first_generation_percentage },
         {
-          label: "International Students",
+          label: "International students",
           value: demo.international_students_percentage,
         },
-        { label: "Completion Rate", value: demo.completion_rate },
-      ]
+        { label: "Completion rate", value: demo.completion_rate },
+      ].filter(
+        (m): m is { label: string; value: number } => m.value !== undefined,
+      )
     : [];
-  const visibleDemographics = demographics.filter(
-    (item) => item.value !== undefined,
-  );
+  const hasEthnicity =
+    !!demo && ETHNICITY_GROUPS.some((g) => demo[g.key] !== undefined);
 
   return (
     <Box component="section" sx={{ py: 4 }}>
@@ -156,7 +373,7 @@ export default function UniversitySummarySection({
       )}
 
       {/* Student Demographics - if available */}
-      {visibleDemographics.length > 0 && (
+      {demo && (hasEthnicity || meters.length > 0) && (
         <Box sx={{ mt: 4, pt: 4, borderTop: "1px solid #E0E0E0" }}>
           <Typography
             variant="subtitle2"
@@ -170,21 +387,26 @@ export default function UniversitySummarySection({
           >
             Student Demographics
           </Typography>
-          <Grid container component="dl" spacing={2} sx={dlSx}>
-            {visibleDemographics.map((item) => (
-              <Grid key={item.label} size={{ xs: 12, sm: 6, md: 4 }}>
-                <Typography component="dt" sx={labelSx}>
-                  {item.label}
-                </Typography>
-                <Typography
-                  component="dd"
-                  sx={{ ...valueSx, fontSize: "1.25rem", mt: 0.5 }}
-                >
-                  {formatPercent(item.value as number)}
-                </Typography>
-              </Grid>
-            ))}
-          </Grid>
+          <EthnicityBreakdown demographics={demo} />
+
+          {meters.length > 0 && (
+            <Grid
+              container
+              component="dl"
+              spacing={{ xs: 3, md: 4 }}
+              sx={{ ...dlSx, mt: hasEthnicity ? 4 : 0 }}
+            >
+              {meters.map((m) => (
+                <Grid key={m.label} size={{ xs: 12, md: 4 }}>
+                  <PercentMeter
+                    label={m.label}
+                    value={m.value}
+                    color={accentColor}
+                  />
+                </Grid>
+              ))}
+            </Grid>
+          )}
         </Box>
       )}
 
