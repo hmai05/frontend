@@ -8,6 +8,7 @@ import {
   Container,
   Button,
   IconButton,
+  Link,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -30,6 +31,9 @@ function ReviewPage({ params }: ReviewPageProps) {
   const schoolSlug = resolvedParams.slug?.[0];
   const router = useRouter();
   const [announcement, setAnnouncement] = useState<string>("");
+  // Separate, urgent message for missing required answers (read even right
+  // after the screen reader says "Next step, button")
+  const [errorAnnouncement, setErrorAnnouncement] = useState<string>("");
   const [error, setError] = useState<string>("");
   // UI state used to disable submit button while request is in flight
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -66,6 +70,41 @@ function ReviewPage({ params }: ReviewPageProps) {
       previousStep.current = currentStep;
     }
   }, [currentStep]);
+
+  // When Next/Submit finds unanswered required questions, the screen reader
+  // reads them BY NAME through the live region, e.g.
+  // "Please answer 2 required questions before continuing: Which university
+  //  are you reviewing? What is your relationship to this university?"
+  const announceErrors = (errors: Record<string, string>) => {
+    const names = reviewQuestions
+      .filter((q) => errors[q.id])
+      .map((q) => q.question);
+    const count = names.length;
+    const message =
+      count === 1
+        ? `Please answer 1 required question before continuing: ${names[0]}`
+        : `Please answer ${count} required questions before continuing: ${names.join(" ")}`;
+    // Clear first, then set, so the message is read again on EVERY click
+    // (screen readers ignore a live region whose text didn't change).
+    // The short wait lets the screen reader finish saying "Next step, button"
+    // before the error is read.
+    setErrorAnnouncement("");
+    setTimeout(() => setErrorAnnouncement(message), 400);
+  };
+
+  // Move keyboard focus to a question's input (used by the error summary links)
+  const focusQuestion = (questionId: string) => {
+    const container = document.getElementById(`${questionId}-question`);
+    if (!container) return;
+    const target = container.querySelector<HTMLElement>(
+      'input:not([type="hidden"]):not([aria-hidden="true"]):not([tabindex="-1"]), textarea, [role="combobox"], [role="radio"]',
+    );
+    container.scrollIntoView({ behavior: "smooth", block: "center" });
+    (target ?? container).focus({ preventScroll: true });
+  };
+
+  // Questions on this step that currently have an error, in page order
+  const errorQuestions = reviewQuestions.filter((q) => validationErrors[q.id]);
 
   // Filter questions based on conditional logic AND current step
   const visibleQuestions = reviewQuestions.filter((question) => {
@@ -148,21 +187,21 @@ function ReviewPage({ params }: ReviewPageProps) {
     });
 
     setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
+    return errors;
   };
 
   // Navigation handlers
   const handleNext = () => {
-    if (validateCurrentStep()) {
+    const errors = validateCurrentStep();
+    if (Object.keys(errors).length === 0) {
       if (currentStep < STEPS.length - 1) {
         setCurrentStep((prev) => prev + 1);
         setValidationErrors({});
+        setErrorAnnouncement("");
         scrollToTop();
       }
     } else {
-      setAnnouncement(
-        "Please fill in all required fields before proceeding."
-      );
+      announceErrors(errors);
     }
   };
   const handlePrevious = () => {
@@ -194,9 +233,7 @@ function ReviewPage({ params }: ReviewPageProps) {
 
     if (Object.keys(allErrors).length > 0) {
       setValidationErrors(allErrors);
-      setAnnouncement(
-        "Please fill in all required fields before submitting."
-      );
+      announceErrors(allErrors);
       return;
     }
 
@@ -257,6 +294,27 @@ function ReviewPage({ params }: ReviewPageProps) {
         {announcement}
       </div>
 
+      {/* Urgent screen reader message for missing required answers.
+          role="alert" interrupts other speech, so it is heard every time
+          the user tries to continue without answering. */}
+      <div
+        id="required-error-message"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+        style={{
+          position: "absolute",
+          left: "-10000px",
+          width: "1px",
+          height: "1px",
+          overflow: "hidden",
+          color: "#000",
+          backgroundColor: "#fff",
+        }}
+      >
+        {errorAnnouncement}
+      </div>
+
       <Container
         maxWidth="lg"
         sx={{
@@ -295,6 +353,57 @@ function ReviewPage({ params }: ReviewPageProps) {
         {/* Spacer for alignment */}
         <Box sx={{ width: 48 }} />
       </Container>
+
+      {/* Visible error summary: lists each unanswered required question by
+          name. Each item is a link that moves focus to that question.
+          (Screen readers already hear the list through the live region above,
+          so this box is not a live region itself, to avoid reading it twice.) */}
+      {errorQuestions.length > 0 && (
+        <Container maxWidth="lg" disableGutters>
+          <Alert
+            severity="error"
+            role="region"
+            aria-labelledby="error-summary-title"
+            sx={{
+              bgcolor: "white",
+              color: "#000",
+              border: "3px solid #b3261e",
+              borderRadius: 4,
+              width: "100%",
+            }}
+          >
+            <Typography
+              id="error-summary-title"
+              component="h3"
+              sx={{ fontWeight: 700, fontSize: "1.125rem", mb: 1 }}
+            >
+              {errorQuestions.length === 1
+                ? "Please answer 1 required question before continuing:"
+                : `Please answer ${errorQuestions.length} required questions before continuing:`}
+            </Typography>
+            <Box component="ul" sx={{ m: 0, pl: 3 }}>
+              {errorQuestions.map((q) => (
+                <li key={q.id}>
+                  <Link
+                    component="button"
+                    type="button"
+                    onClick={() => focusQuestion(q.id)}
+                    sx={{
+                      fontSize: "1.0625rem",
+                      color: "#b3261e",
+                      fontWeight: 600,
+                      textAlign: "left",
+                      textDecorationColor: "#b3261e",
+                    }}
+                  >
+                    {q.question}
+                  </Link>
+                </li>
+              ))}
+            </Box>
+          </Alert>
+        </Container>
+      )}
 
       {/* Pre-survey note */}
       {currentStep === 0 && (
@@ -399,6 +508,11 @@ function ReviewPage({ params }: ReviewPageProps) {
           <IconButton
             onClick={handleNext}
             aria-label="Next step"
+            // While questions are unanswered, the button itself also says
+            // what's missing when it gets focus
+            aria-describedby={
+              errorAnnouncement ? "required-error-message" : undefined
+            }
             sx={{
               color: "white",
               bgcolor: "rgba(255, 255, 255, 0.1)",

@@ -57,6 +57,9 @@ const getStarLabelText = (starValue: number) => {
 };
 
 function ReviewQuestion({ question, onChange, value, error, errorMessage }: ReviewQuestionProps) {
+  // Error message id, so inputs can point to it with aria-describedby
+  const errorId = `${question.id}-error`;
+  const hasError = Boolean(error && errorMessage);
   const renderInput = (question: Question) => {
     switch (question.type) {
       case "star-rating":
@@ -237,6 +240,15 @@ function ReviewQuestion({ question, onChange, value, error, errorMessage }: Revi
             labelId={`${question.id}-label`}
             value={value || ""}
             onChange={(e) => onChange?.(question.id, e.target.value)}
+            error={hasError}
+            // The visible dropdown is what screen readers focus: tell them it
+            // has an error and read the error message with it
+            SelectDisplayProps={
+              {
+                "aria-invalid": hasError ? "true" : undefined,
+                "aria-describedby": hasError ? errorId : undefined,
+              } as React.HTMLAttributes<HTMLDivElement>
+            }
             // Accessibility: label MUI's hidden native <input> so checkers
             // don't flag it as "Missing form label". (MUI moves an aria-label
             // onto the visible dropdown, so point to the question text instead.)
@@ -340,11 +352,20 @@ function ReviewQuestion({ question, onChange, value, error, errorMessage }: Revi
     <FormControl
       component="fieldset"
       required={question.required}
-      sx={{ py: 4 }}
+      sx={{ py: 4, "&:focus": { outline: "none" } }}
       fullWidth
-      // Screen readers read the subtext as the description of this question
+      // id + tabIndex let the error summary move focus here
+      id={`${question.id}-question`}
+      tabIndex={-1}
+      // Screen readers read the subtext (and the error, if any) as the
+      // description of this question
       aria-describedby={
-        question.subtext ? `${question.id}-subtext` : undefined
+        [
+          question.subtext ? `${question.id}-subtext` : null,
+          hasError ? errorId : null,
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined
       }
     >
       <FormLabel
@@ -381,8 +402,9 @@ function ReviewQuestion({ question, onChange, value, error, errorMessage }: Revi
         </FormHelperText>
       )}
       {renderInput(question)}
-      {error && errorMessage && (
+      {hasError && (
         <FormHelperText
+          id={errorId}
           error
           sx={{
             fontSize: "1.125rem", // bigger, same size as the answer text
