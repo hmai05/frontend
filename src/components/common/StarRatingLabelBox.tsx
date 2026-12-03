@@ -20,6 +20,16 @@ const getRatingColor = (label: string): string => {
   return colorMap[label] || "#1976D2"; // Default to blue if label doesn't match
 };
 
+/**
+ * One overall rating, e.g. "★ 3.67 / Accessibility".
+ *
+ * Accessibility: screen readers hear ONE phrase, "Accessibility: 3.67 out of
+ * 5 stars". The visible parts (star, number, label) are hidden from screen
+ * readers so nothing is read twice. (With the old <dt>/<dd> version plus
+ * column-reverse, some screen readers announced the label twice.)
+ *
+ * Renders an <li>, so the parent must be a <ul> (see RatingsSection).
+ */
 export const StarRatingLabelBox = ({
   rating,
   label,
@@ -27,49 +37,47 @@ export const StarRatingLabelBox = ({
   const ratingColor = getRatingColor(label);
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        // dt comes first in the DOM (correct reading order for screen readers);
-        // column-reverse keeps the score visually on top
-        flexDirection: "column-reverse",
-        alignItems: "center",
-      }}
-    >
-      {/* Term: the rating category */}
-      <Typography
-        component="dt"
-        variant="caption"
-        sx={{ color: "text.secondary" }}
-      >
-        {label}
-      </Typography>
+    <Box component="li" sx={{ listStyle: "none", m: 0, p: 0 }}>
+      {/* Read by screen readers only */}
+      <Box component="span" sx={visuallyHidden}>
+        {`${label}: ${rating} out of 5 stars`}
+      </Box>
 
-      {/* Description: the score (not a heading, just styled large) */}
+      {/* Visual only */}
       <Box
-        component="dd"
+        aria-hidden="true"
         sx={{
-          m: 0,
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
-          color: "text.primary",
         }}
       >
-        <StarRateRoundedIcon aria-hidden="true" sx={{ color: ratingColor }} />
-        <Typography
-          component="span"
+        <Box
           sx={{
-            fontSize: "1.25rem",
-            fontWeight: 800,
-            lineHeight: 1,
-            color: ratingColor,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          {rating}
-          <Box component="span" sx={visuallyHidden}>
-            {" "}out of 5
-          </Box>
+          <StarRateRoundedIcon sx={{ color: ratingColor }} />
+          <Typography
+            component="span"
+            sx={{
+              fontSize: "1.25rem",
+              fontWeight: 800,
+              lineHeight: 1,
+              color: ratingColor,
+            }}
+          >
+            {rating}
+          </Typography>
+        </Box>
+        <Typography
+          component="span"
+          variant="caption"
+          sx={{ color: "text.secondary" }}
+        >
+          {label}
         </Typography>
       </Box>
     </Box>

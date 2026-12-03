@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, Typography, Stack, Rating, Grid } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 import { CategoryRatingAverage } from "@/types/college";
 
 interface CategoryRatingsOverviewProps {
@@ -26,6 +27,21 @@ const formatCategoryLabel = (key: string): string => {
   };
   return labelMap[key] || key;
 };
+
+/**
+ * "1 contributor" / "10 contributors" as ONE string.
+ * Writing {count} contributor{"s"} in JSX creates separate text pieces,
+ * and some screen readers (like VoiceOver) read them apart: "10 contributor s".
+ */
+const formatContributors = (count: number): string =>
+  `${count} ${count === 1 ? "contributor" : "contributors"}`;
+
+/**
+ * Screen reader label for the star rating, e.g. "4.3 out of 5 stars".
+ * (MUI's default says "4.3 Stars", which doesn't say what the maximum is.)
+ */
+const formatStarLabel = (value: number): string =>
+  `${value.toFixed(1)} out of 5 stars`;
 
 /**
  * Define the order of categories - grouped by theme
@@ -124,7 +140,7 @@ const CategoryRatingsOverview = ({
                       fontSize: "0.875rem",
                     }}
                   >
-                    {data.count} contributor{data.count > 1 ? "s" : ""}
+                    {formatContributors(data.count)}
                   </Typography>
                 </Box>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -133,6 +149,10 @@ const CategoryRatingsOverview = ({
                     readOnly
                     precision={0.1}
                     size="small"
+                    // Stars are visual only. MUI gives read-only ratings
+                    // role="img", so screen readers add "image". The hidden
+                    // text below says the rating instead.
+                    aria-hidden="true"
                     sx={{
                       "& .MuiRating-icon": {
                         color: "#FFC107",
@@ -141,6 +161,9 @@ const CategoryRatingsOverview = ({
                   />
                   <Typography
                     variant="body2"
+                    // Visible number only; screen readers get the hidden
+                    // text below so they don't hear the rating twice
+                    aria-hidden="true"
                     sx={{
                       fontWeight: 700,
                       color: "text.primary",
@@ -150,6 +173,10 @@ const CategoryRatingsOverview = ({
                   >
                     {data.average.toFixed(1)}
                   </Typography>
+                  {/* One string, e.g. "4.0 out of 5 stars", read only by screen readers */}
+                  <Box component="span" sx={visuallyHidden}>
+                    {formatStarLabel(data.average)}
+                  </Box>
                 </Box>
               </Box>
             ))}
@@ -187,7 +214,7 @@ const CategoryRatingsOverview = ({
                       fontSize: "0.875rem",
                     }}
                   >
-                    {data.count} contributor{data.count > 1 ? "s" : ""}
+                    {formatContributors(data.count)}
                   </Typography>
                 </Box>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -196,6 +223,10 @@ const CategoryRatingsOverview = ({
                     readOnly
                     precision={0.1}
                     size="small"
+                    // Stars are visual only. MUI gives read-only ratings
+                    // role="img", so screen readers add "image". The hidden
+                    // text below says the rating instead.
+                    aria-hidden="true"
                     sx={{
                       "& .MuiRating-icon": {
                         color: "#FFC107",
@@ -204,6 +235,9 @@ const CategoryRatingsOverview = ({
                   />
                   <Typography
                     variant="body2"
+                    // Visible number only; screen readers get the hidden
+                    // text below so they don't hear the rating twice
+                    aria-hidden="true"
                     sx={{
                       fontWeight: 700,
                       color: "text.primary",
@@ -213,6 +247,10 @@ const CategoryRatingsOverview = ({
                   >
                     {data.average.toFixed(1)}
                   </Typography>
+                  {/* One string, e.g. "4.0 out of 5 stars", read only by screen readers */}
+                  <Box component="span" sx={visuallyHidden}>
+                    {formatStarLabel(data.average)}
+                  </Box>
                 </Box>
               </Box>
             ))}
