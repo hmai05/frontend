@@ -249,6 +249,9 @@ function ReviewPage({ params }: ReviewPageProps) {
           width: "1px",
           height: "1px",
           overflow: "hidden",
+          // Own colors so the hidden text passes contrast on the dark blue form
+          color: "#000",
+          backgroundColor: "#fff",
         }}
       >
         {announcement}
@@ -305,7 +308,13 @@ function ReviewPage({ params }: ReviewPageProps) {
               width: "100%",
             }}
           >
-            <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+            {/* Real heading elements so screen readers can jump between sections.
+                Levels follow the page: h1 "Write a Review" > h2 "Step 1 of 4" > h3 > h4 */}
+            <Typography
+              variant="h6"
+              component="h3"
+              sx={{ fontWeight: 700, mb: 2 }}
+            >
               Before you begin
             </Typography>
             <Typography sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6 }}>
@@ -317,7 +326,10 @@ function ReviewPage({ params }: ReviewPageProps) {
               candid feedback, but do not allow harassment, hate speech, or
               personal attacks.
             </Typography>
-            <Typography sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6, fontWeight: 600 }}>
+            <Typography
+              component="h4"
+              sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6, fontWeight: 600 }}
+            >
               What information is required?
             </Typography>
             <Typography sx={{ mb: 2.5, fontSize: "1.0625rem", lineHeight: 1.6 }}>
@@ -326,7 +338,10 @@ function ReviewPage({ params }: ReviewPageProps) {
               questions—including rating questions, your written experience, and
               demographic information—are completely optional.
             </Typography>
-            <Typography sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6, fontWeight: 600 }}>
+            <Typography
+              component="h4"
+              sx={{ mb: 2, fontSize: "1.0625rem", lineHeight: 1.6, fontWeight: 600 }}
+            >
               How is your information used?
             </Typography>
             <Typography sx={{ fontSize: "1.0625rem", lineHeight: 1.6 }}>

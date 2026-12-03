@@ -384,7 +384,15 @@ function ReviewQuestion({ question, onChange, value, error, errorMessage }: Revi
       {error && errorMessage && (
         <FormHelperText
           error
-          sx={{ fontSize: "0.9rem", mt: 1, color: "#d32f2f" }}
+          sx={{
+            fontSize: "1.125rem", // bigger, same size as the answer text
+            fontWeight: 600,
+            mt: 1,
+            mx: 0,
+            // Darker red (about 6.5:1 on white) for clear contrast
+            color: "#b3261e",
+            "&.Mui-error": { color: "#b3261e" },
+          }}
         >
           {errorMessage}
         </FormHelperText>
